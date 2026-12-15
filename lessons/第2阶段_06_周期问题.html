@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174333">
+<title>周期问题</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f8f2; --ink: #1e362c; --muted: #4d6657;
+  --green: #215b43; --forest: #174333; --line: #dce6da;
+  --mint: #edf5e9; --gold: #f8de9c;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.65; }
+p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #aa5b17; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { width: min(960px, calc(100% - 48px)); margin-inline: auto; }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
+  min-height: 124px; margin-top: clamp(12px, 3vw, 28px); padding: 20px clamp(18px, 4vw, 36px);
+  background: var(--forest); color: white; border-radius: 24px;
+}
+.hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -.045em; }
+.hero-art {
+  position: absolute; z-index: -1; right: 9%; top: 50%; display: flex; align-items: center;
+  gap: 10px; transform: translateY(-50%) rotate(-9deg); opacity: .85;
+}
+.hero-art i { width: clamp(20px, 4vw, 48px); aspect-ratio: 3 / 4; border-radius: 6px; background: #74ab81; }
+.hero-art i:nth-child(2) { background: #a5cd91; transform: translateY(-6px); }
+.hero-art i:nth-child(3) { background: var(--gold); transform: translateY(-12px); }
+.lesson-nav { display: grid; grid-template-columns: repeat(5, max-content); gap: 6px; margin: 15px 0; }
+.lesson-nav a {
+  display: grid; place-items: center; min-height: 44px; padding: 5px 11px; border-radius: 10px;
+  color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 750;
+}
+.lesson-nav a:hover { color: var(--forest); background: var(--mint); }
+.step { margin-bottom: 18px; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: white; scroll-margin-top: 14px; }
+.step-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 10px; }
+.step-number {
+  display: grid; place-items: center; flex: 0 0 30px; height: 30px;
+  border-radius: 10px; background: var(--mint); color: var(--green); font-weight: 800;
+}
+.step h2 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.62rem); line-height: 1.3; }
+.intro { margin-bottom: 12px; color: var(--muted); }
+.lab { display: grid; gap: 12px; }
+.question, .rule { padding: 10px 13px; border-radius: 11px; background: #fff3d6; }
+.board { padding: 14px 16px; border: 1px solid #d9e8d7; border-radius: 16px; background: linear-gradient(#edf6e9, #e8f2e2); }
+.board-head { margin-bottom: 10px; color: var(--forest); font-weight: 750; }
+.caption { margin-top: 10px; color: #365643; font-size: .93rem; }
+.actions, .answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.primary, .secondary {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: 7px 13px; border: 1px solid transparent; border-radius: 11px; font-weight: 750; text-decoration: none;
+}
+.primary { background: var(--green); color: white; }
+.primary:hover { background: var(--forest); }
+.secondary { background: white; border-color: #b9caba; }
+.secondary:hover { background: var(--mint); }
+.answer-row label { display: flex; align-items: center; gap: 6px; }
+.answer-row input { width: 82px; min-height: 44px; padding: 7px 9px; border: 1px solid #91a89a; border-radius: 10px; }
+.feedback, .explanation { margin-top: 8px; }
+.feedback:empty { margin: 0; }
+.feedback[data-tone="success"] { color: var(--green); font-weight: 750; }
+.feedback[data-tone="error"] { color: #963d24; }
+.explanation { padding: 10px 12px; background: var(--mint); border-radius: 11px; }
+.progress { margin-left: auto; color: var(--green); font-size: .87rem; font-weight: 750; }
+.practice-prompt { margin-bottom: 12px; font-size: 1.08rem; font-weight: 750; }
+.practice-actions { margin-top: 10px; }
+.method-name { margin: 0 0 8px; color: var(--forest); font-size: 1.05rem; }
+.method-steps { margin: 0; padding-inline-start: 1.5em; }
+.method-steps li + li { margin-top: 5px; }
+.method-next { margin-top: 14px; }
+@media (max-width: 520px) {
+  .wrap { width: calc(100% - 24px); }
+  .hero { min-height: 94px; border-radius: 16px; }
+  .hero-art { right: 7%; opacity: .6; }
+  .lesson-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 5px 0; }
+  .lesson-nav a { padding-inline: 2px; text-align: center; font-size: .82rem; }
+  .step { padding: 13px; border-radius: 15px; }
+  .board { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.sequence { display: flex; flex-wrap: wrap; gap: 7px; }
+.sequence[hidden] { display: none; }
+.flag-group {
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 5px;
+  border: 1px solid #a9c2ab; background: white; border-radius: 9px;
+}
+.flag {
+  display: grid; place-items: center; width: 34px; min-height: 32px;
+  border-radius: 6px; font-weight: 750; line-height: 1.2;
+}
+.flag small { color: #344d40; font-size: .75rem; }
+.flag.red { color: #76251e; background: #ffe0dc; }
+.flag.yellow { color: #654708; background: #ffefbd; }
+.flag.blue { color: #234778; background: #dceaff; }
+.numbered { margin-top: 10px; }
+.numbered .flag { min-height: 43px; }
+.flag.target, .secondary[aria-pressed="true"] { outline: 2px solid var(--green); }
+.secondary[aria-pressed="true"] { background: var(--mint); }
+.primary:disabled { opacity: .65; cursor: default; }
+
+.comparison { width: 100%; margin-bottom: 10px; border-collapse: collapse; text-align: left; }
+.comparison caption { text-align: left; margin-bottom: 5px; font-weight: 750; }
+.comparison th, .comparison td { padding: 7px; border-bottom: 1px solid var(--line); }
+.comparison th { background: var(--mint); }
+.day-marker { padding: 5px 8px; border: 1px solid #a9c2ab; border-radius: 8px; background: white; }
+button:disabled { opacity: .65; cursor: default; }
+
+#ai-followup summary { min-height: 44px; padding: 8px 0; color: var(--green); font-weight: 750; cursor: pointer; }
+#ai-prompt { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 8px; font: inherit; color: inherit; resize: vertical; }
+
+[hidden]{display:none!important}
+body :is(button,.step-intro,.board-caption,.stat,.rule,.range-label,.lesson-nav a,.feedback,.method-steps,summary,.explanation,.question-meta,.transfer,.formula){font-size:1rem}
+button,summary,input[type=range],.lesson-nav a{min-height:44px}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #176290;outline-offset:3px}
+.step,.lab,.board,.actions,.stat,fieldset,form{min-width:0}
+.step{overflow-wrap:anywhere}
+button,input,textarea{max-width:100%}
+@media(max-width:520px){
+ body .lesson-nav{display:flex;flex-wrap:wrap;gap:2px 6px;justify-content:center}
+ body .lesson-nav a{padding:5px 6px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{min-height:92px;padding-block:16px;margin-top:14px}
+body .lesson-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+body .lesson-nav a{justify-content:center;font-size:16px;padding:6px 2px;line-height:1.25;text-align:center;white-space:normal;color:#285945}
+.lesson-nav a[aria-current=step]{background:#dfeee3;color:#174333}
+body .step{scroll-margin-top:8px}
+body .step h2{line-height:1.35}
+.toSummary,.guideNext,#presets button{display:inline-flex;align-items:center;justify-content:center;font:inherit;line-height:1.35;min-height:44px;font-weight:650;color:#215b43;text-decoration:none;background:white;border:1px solid #afc8b6;border-radius:10px;padding:8px 13px;cursor:pointer}
+#presets button:hover{border-color:#215b43;box-shadow:0 1px 3px #215b4326}
+#presets button[aria-pressed=true],.toSummary,.guideNext{background:#215b43;color:white;border-color:#215b43;opacity:1}
+.toSummary,.guideNext{margin-top:12px;align-self:start;justify-self:start}
+#presets{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
+#presets button{min-width:52px;flex:1;padding:7px}
+#experiment .settings:has(#presets) .settings-grid{grid-template-columns:1fr;padding:0;background:none}
+#experiment .settings:has(#presets) input{display:none}
+#experiment .settings:has(#presets) output{display:none}
+#experiment .range-label{margin-bottom:6px;font-weight:650}
+#experiment .actions:has(#advance){display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:7px}
+#experiment #advance{font-size:17px;min-height:48px}
+#visual svg{max-height:280px}
+#visual .visual-row strong{font-weight:650}
+#visual.interact{cursor:pointer;border-radius:9px}
+#visual.interact:focus-visible{outline:3px solid #176290}
+#visual.interact:hover{box-shadow:0 0 0 2px #b9d6ba}
+#practice .question{line-height:1.65}
+#practice .answer-row{align-items:center}
+#practice #answerUnit{font-weight:700}
+#practice .quiz-scene#category{background:none;padding:0;margin:4px 0;color:#496959}
+#practice .question-controls{margin-top:6px}
+#practice #feedback,#practice #quiz-feedback{overflow-wrap:anywhere}
+#practice .hint-steps{line-height:1.65}
+#practice .choiceBox{display:flex;flex-wrap:wrap;gap:8px}
+#practice .choiceBox button{flex:1;min-width:64px}
+#practice .choiceBox button[aria-pressed=true]{background:#215b43;color:white}
+#practice .choiceBox button[aria-pressed=true]:disabled{opacity:1}
+@media(max-width:620px){
+body .hero{min-height:66px;padding:12px 14px;border-radius:14px;margin-top:10px}
+body .hero h1{font-size:clamp(22px,6vw,28px);max-width:100%}
+body .lesson-nav{gap:2px;margin:5px 0}
+body .lesson-nav a{font-size:16px;padding-inline:0}
+body .step{padding:13px}
+body .step h2{font-size:20px}
+#experiment .actions:has(#advance){grid-template-columns:1fr 1fr 1fr;gap:6px}
+#experiment #advance{grid-column:1/-1}
+#experiment .lab{gap:8px}
+#experiment .board-head{line-height:1.35}
+#stepMeter{font-size:15px}
+#practice .answer-row #submit{flex:1}
+#practice #answer[type=text]{max-width:86px}
+#practice .answer-row{gap:6px}
+}
+
+
+#experiment>.toSummary:not(.ready):not([hidden]){color:#215b43;background:white;border-color:#a9c6b4}
+#experiment:has(>.toSummary.ready) #advance{background:#fff;color:#215b43;border-color:#a9c6b4}
+#experiment .settings[open] #presets button{flex:1 1 100px}
+#experiment .settings[open] #presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#experiment .settings[open] #presets button{padding:7px 3px}
+#practice .question-controls button,#practice #hint,#practice #quiz-hint{min-height:46px}
+.lab button:not(:disabled):active{box-shadow:inset 0 0 0 2px #eead43}
+#practice .scratch{margin:6px 0;max-width:600px;border-block:1px solid #deebe1}
+.scratch summary{padding:8px 0;cursor:pointer;min-height:44px;font-size:16px;color:#215b43;font-weight:650}
+.scratch canvas{display:block;width:100%;aspect-ratio:1.85;height:auto;touch-action:none;cursor:crosshair;border:1px solid #9fb8ac;border-radius:10px;background:radial-gradient(circle,#d8e1dc 1px,transparent 1.5px) 0 0/18px 18px,#fff}
+.scratch .actions{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
+.scratch .actions button{min-height:44px;padding:6px 10px}
+.scratch .actions span{font-size:16px;color:#496559}
+
+
+body .lesson-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+body .lesson-nav a{white-space:normal;text-align:center;line-height:1.3;min-width:0;padding-inline:2px}
+body .lesson-nav a[aria-current=step]{background:#dceee2}
+.xt-lead{margin:4px 0 12px;font-size:17px;line-height:1.6}
+.xt-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}
+.xt-table th,.xt-table td,.xt-table th:last-child,.xt-table td:last-child{white-space:normal;vertical-align:middle;line-height:1.5;text-align:center;overflow-wrap:anywhere;font-size:16px;padding:9px 6px;border-bottom:1px solid #dce6da}
+.xt-table th{background:#eaf3e9;color:#214935}
+.xt-table tbody tr:nth-child(even){background:#f7f9f5}
+.xt-table td:last-child{color:#215b43;font-weight:700}
+.xt-table tr.gold td{background:#ffefc7}
+#rules .formula{margin:12px 0 2px;font-size:16px}
+.xt-mode,.xt-params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0;padding:4px;background:#f0f4ef;border-radius:13px}
+.xt-params{grid-template-columns:repeat(4,minmax(0,1fr))}
+.xt-params button,.xt-mode button{font:inherit;cursor:pointer;font-size:16px;line-height:1.36;font-weight:650;color:#215b43;border-radius:10px;min-height:44px;background:#fff;border:1px solid #bdd3c3;padding:6px 4px}
+.xt-mode button[aria-pressed=true],.xt-params button[aria-pressed=true]{color:white;background:#215b43;border-color:#215b43}
+.xt-params button:hover,.xt-mode button:hover{box-shadow:inset 0 0 0 2px #96c9ad}
+.xt-params-title{font-size:16px;font-weight:650;color:#345c48;margin:0 0 5px}
+#extension .board{margin:12px 0;background:#f4f9f3;min-width:0}
+#extension .xt-question{margin:0 0 8px;font-weight:650;font-size:17px}
+#xt-view{max-width:540px;margin:10px auto}
+#xt-view svg{width:100%;height:auto;display:block;max-width:370px;margin:auto}
+#xt-view .xt-table td{background:white}
+#xt-view .xt-table tr.gold td{background:#ffe7ac}
+#xt-caption{margin:6px 0 0;min-height:1.6em;line-height:1.55;font-size:16px}
+#extension .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#extension button{font-size:16px;min-height:44px;cursor:pointer}
+#extension .actions button:disabled{opacity:.55;cursor:default}
+#xt-rule{display:block;margin:12px 0 0;line-height:1.6;background:#fff3d6;font-size:16px;padding:12px;border-radius:10px}
+#xt-rule[hidden]{display:none}
+.xt-progress{margin-left:auto;color:#3c604b;font-variant-numeric:tabular-nums}
+.xt-rack{display:grid;grid-template-columns:repeat(var(--cols),1fr);max-width:min(100%,calc(var(--cols)*52px));margin:6px auto;gap:3px}
+.xt-rack span{background:white;display:grid;place-items:center;box-sizing:border-box;border-radius:5px;border:1px solid #b6ccbb;min-height:30px;min-width:0;line-height:1.3;text-align:center;font-weight:650;padding-block:4px}
+.xt-rack span.green{background:#9dd2b1;border-color:#518e68}
+.xt-rack span.blue{background:#afd9ed;border-color:#5188a4}
+.xt-rack span.gold{background:#ffdc88;border-color:#b4872d}
+.xt-rack span.edge{border:2px dashed #995024}
+.xt-rack span.gone{visibility:hidden}
+.xt-bars{display:grid;grid-template-columns:4em 1fr 2em;align-items:center;gap:5px;min-height:36px}
+.xt-bars span{background:#e1e9e2;border-radius:5px;overflow:hidden}
+.xt-bars i{display:block;height:22px;background:#74b891;border-radius:4px}
+.xt-bars:nth-child(2n) i{background:#8cbfd3}
+.xt-pile{display:flex;align-items:center;gap:6px;margin:12px 0;flex-wrap:nowrap}
+.xt-pile i{width:22px;min-width:0;aspect-ratio:1;border-radius:50%;background:#97cba9;border:1px solid #50795f}
+.xt-pile:nth-child(even) i{background:#afd9ed}
+.xt-eq{font-size:clamp(18px,4vw,25px);text-align:center;font-weight:750;padding:14px 4px;color:#215b43}
+.xt-group{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0;justify-content:center}
+.xt-group b{border:1px solid #719e84;background:#d4eddb;padding:3px 5px;border-radius:7px;color:#215b43}
+.xt-square .xt-rack{gap:1px}
+.xt-square .xt-rack span{aspect-ratio:1;border-radius:0;min-height:0;padding:0}
+.xt-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:#215b43;border:1px solid #b8cdbd;border-radius:11px;padding:8px 12px;margin-top:12px}
+.xt-link:hover{background:#eaf3e9}
+#method-summary .xt-method,#method .xt-method{margin:10px 0 0;color:#345743;font-size:16px}
+@media(max-width:620px){
+ body .lesson-nav a{font-size:16px;line-height:1.3;padding:6px 0}
+ body .lesson-nav{gap:2px}
+ .xt-table td,.xt-table th,.xt-table th:last-child,.xt-table td:last-child{padding:8px 3px}
+ .xt-params.long{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #extension .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #extension .actions button{padding:7px 3px}
+ #extension .actions .xt-progress{margin:0;text-align:center}
+ #xt-next{grid-column:1/-1}
+}
+@media(max-width:400px){body .lesson-nav a{word-break:keep-all;overflow-wrap:anywhere}body .lesson-nav a span{display:block}body .lesson-nav a{flex-direction:column}}
+
+
+.xt-rack span.both{background:linear-gradient(90deg,#9dd2b1 33.33%,#afd9ed 33.33%)}
+
+#xt-view.fixed-size .xt-rack{max-width:calc(var(--cols)*6.25%);gap:0}
+#xt-view.fixed-size{display:grid;align-items:center;min-height:clamp(76px,19vw,142px)}
+#xt-view.fixed-size .xt-rack{width:100%}
+
+
+.flag{padding:3px 0;gap:1px}.flag.red{--cloth:#c7402c}.flag.yellow{--cloth:#efac15}.flag.blue{--cloth:#2867c8}
+.flag:before{content:"";width:22px;height:25px;display:block;background:var(--cloth);border-left:3px solid #384c49;clip-path:polygon(0 0,100% 0,76% 34%,100% 65%,11% 65%,11% 100%,0 100%)}
+
+</style>
+</head>
+
+<body>
+
+<main class="wrap">
+  <header class="hero">
+    <h1>周期问题</h1>
+    <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i></div>
+  </header>
+  <nav class="lesson-nav" aria-label="学习步骤"><a href="#experiment"><span>动手</span><span>探索</span></a><a href="#apply"><span>发现</span><span>规律</span></a><a href="#transfer"><span>拓展</span><span>应用</span></a><a href="#method-summary"><span>方法</span><span>小结</span></a><a href="#practice"><span>闯关</span><span>练习</span></a></nav>
+
+  <section class="step" id="experiment" aria-labelledby="lab-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">1</span><h2 id="lab-title">动手圈彩旗</h2></div>
+    <div class="lab">
+      <p class="question">彩旗照下面的顺序一遍一遍地排。从第一面开始圈，最短的一组有几面？</p>
+      <div class="board">
+        <div class="sequence" id="flag-row" aria-label="彩旗顺序"></div>
+        <p class="caption" id="flag-feedback" role="status">试着用下面的按钮圈一组。</p>
+      </div>
+      <div class="actions" id="group-options">
+        <button class="secondary" type="button" data-length="2" aria-pressed="false">圈 2 面</button>
+        <button class="secondary" type="button" data-length="3" aria-pressed="false">圈 3 面</button>
+        <button class="secondary" type="button" data-length="6" aria-pressed="false">圈 6 面</button>
+      </div>
+      <a class="secondary" href="#apply" id="apply-link" hidden>用周期找彩旗 →</a>
+    </div>
+  </section>
+
+  <section class="step" id="apply" aria-labelledby="apply-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">2</span><h2 id="apply-title">发现规律</h2></div>
+    <div class="lab">
+
+      <p class="question">彩旗每组按「红、黄、蓝」排列。选一个位置，先猜颜色，再一组一组往后排。</p>
+      <div class="board">
+        <div class="actions" id="position-options" role="group" aria-label="选择要找的彩旗">
+          <button class="secondary" type="button" data-position="14" aria-pressed="true">找第 14 面</button>
+          <button class="secondary" type="button" data-position="15" aria-pressed="false">找第 15 面</button>
+        </div>
+        <div class="sequence numbered" id="position-row" aria-label="已经排好的彩旗"></div>
+        <p class="caption" id="position-feedback" role="status"></p>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button" id="add-flags">排下一组</button>
+        <button class="secondary" type="button" id="reset-flags">重新排</button>
+      </div>
+      <div id="position-rule" hidden>
+        <table class="comparison">
+          <caption>对照两次排旗的结果</caption>
+          <thead><tr><th scope="col">算式</th><th scope="col">停在哪里</th></tr></thead>
+          <tbody>
+            <tr><td>14 ÷ 3 ＝ 4 余 2</td><td>4 整组后，停在下一组第 2 面，黄旗。</td></tr>
+            <tr><td>15 ÷ 3 ＝ 5</td><td>正好排完 5 整组，停在第 5 组最后一面，蓝旗。</td></tr>
+          </tbody>
+        </table>
+        <p class="rule">余几就看组内第几项。刚好整除时，停在最后一个完整周期的末尾。</p>
+        <a class="secondary method-next" href="#transfer">试试星期问题 →</a>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="step" id="transfer" aria-labelledby="transfer-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">3</span><h2 id="transfer-title">拓展：把周期用到星期里</h2></div>
+    <div class="lab">
+      <p class="question" id="transfer-question">今天是星期三，再过 17 天是星期几？数经过的天数时，今天算第 0 天。</p>
+      <form id="transfer-unit-form" novalidate>
+        <div class="answer-row">
+          <label>17 天是整周再多 <input type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="transfer-question transfer-unit-feedback"> 天</label>
+          <button class="primary" type="submit">检查</button>
+          <button class="secondary" data-hint type="button">看提示</button>
+        </div>
+        <p class="feedback" id="transfer-unit-feedback" role="status"></p>
+      </form>
+
+      <div class="board" id="weekday-board" hidden>
+        <p class="board-head">从今天出发，每次走 1 天</p>
+        <div class="sequence" id="weekday-track" aria-label="走过的星期"></div>
+        <p class="caption" id="weekday-status" role="status"></p>
+        <div class="actions method-next">
+          <button class="secondary" type="button" id="weekday-forward">走 1 天</button>
+          <button class="secondary" type="button" id="weekday-reset">回到今天</button>
+        </div>
+      </div>
+
+      <form id="transfer-form" novalidate hidden>
+        <div class="answer-row">
+          <label>星期 <input id="transfer-answer" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="weekday-input transfer-feedback"></label>
+          <button class="primary" type="submit">检查</button>
+          <button class="secondary" data-hint type="button">看提示</button>
+        </div>
+        <p class="caption" id="weekday-input">用数字作答，星期日填 7。</p>
+        <p class="feedback" id="transfer-feedback" role="status"></p>
+      </form>
+      <p class="rule" id="transfer-rule" hidden>今天是第 0 天 → 第 1 天星期四 → 第 2 天星期五 → 第 3 天星期六。</p>
+      <div></div>
+    </div>
+  <a id="summary-link" class="toSummary" href="#method-summary" hidden>回顾方法 →</a></section>
+
+  <section class="step" id="method-summary" aria-labelledby="method-summary-title">
+    <div class="step-head"><h2 id="method-summary-title">方法小结</h2></div>
+    <h3 class="method-name">周期法</h3>
+    <ol class="method-steps">
+      <li>找出<strong>最短的重复一组</strong>，数出每组有几项。</li>
+      <li>求序列的第几项，用<strong>序号 ÷ 每组项数</strong>。余几就看组内第几项，余 0 就看组内最后一项。</li>
+      <li>求再过几天是星期几，用<strong>经过的天数 ÷ 7</strong>。从今天往后走余数天，余 0 就还是今天的星期。</li>
+    </ol>
+    <a class="primary method-next" href="#practice">去独立闯关 →</a>
+  </section>
+
+  <section class="step" id="practice" aria-labelledby="practice-title">
+    <div class="step-head">
+      <span class="step-number" aria-hidden="true">4</span>
+      <h2 id="practice-title">独立闯关</h2>
+      <span class="progress" id="quiz-progress" aria-live="polite"></span>
+    </div>
+    <div id="quiz-round">
+      <p class="practice-prompt" id="quiz-question" tabindex="-1"></p>
+      <form id="quiz-form" novalidate>
+        <div class="answer-row">
+          <label>答案 <input id="quiz-answer" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-describedby="quiz-question quiz-unit quiz-feedback"><span id="quiz-unit"></span></label>
+          <button class="primary" id="quiz-check" type="submit">检查答案</button>
+          <button class="secondary" id="quiz-hint" type="button">看提示</button>
+        </div>
+        <p class="feedback" id="quiz-feedback" role="status"></p>
+      </form>
+      <div id="quiz-explanation" class="explanation" hidden></div>
+      <div class="actions practice-actions">
+        <button class="secondary" id="quiz-reveal" type="button" hidden>看解法</button>
+        <button class="primary" id="quiz-next" type="button" hidden>下一题 →</button>
+      </div>
+    </div>
+    <div id="quiz-result" hidden>
+      <p class="practice-prompt" id="quiz-score" tabindex="-1"></p>
+      <button class="primary" id="quiz-restart" type="button">再练一遍</button>
+    </div>
+  </section>
+  <noscript><p class="question">开启浏览器的 JavaScript 后，可以圈彩旗和答题。</p></noscript>
+  <section class="step" id="ai-followup" aria-labelledby="ai-followup-title">
+    <details>
+      <summary id="ai-followup-title">发给 AI，自由追问</summary>
+      <p>复制提示词，粘贴到你常用的 AI 对话里。你也可以接着发一道自己卡住的题。</p>
+      <textarea id="ai-prompt" aria-label="AI 追问提示词" rows="8" readonly>请当我的小学四年级数学老师，用彩旗图陪我学周期问题。每次只讲一小步、问一个问题，然后等我回答。
+
+先画红、黄、蓝反复排列的彩旗，问我从第一面开始最少圈几面才能重复排下去。等我说清楚，再让我用图和算式找第 14 面、第 15 面，解释商表示几个完整组，余数表示下一组里的位置。余数是 0 时，让我在图上指出最后一个完整组的末尾。再换成星期推算，让我先指出从哪一天开始数。
+
+我卡住时，先提示我在图上圈组或数位置。我说「看完整解法」时，再完整讲解当前这道题。我也可以发一道自己的题。现在请先画彩旗并问第一个问题。</textarea>
+      <div class="actions">
+        <button class="secondary" id="copy-ai-prompt" type="button" hidden>复制提示词</button>
+        <span id="ai-copy-status" role="status"></span>
+      </div>
+    </details>
+  </section>
+  
+  </main>
+<script>
+const byId = (id) => document.getElementById(id);
+function readNumber(input) {
+  const text = input.value.trim().replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xff10));
+  return /^\d+$/.test(text) ? Number(text) : null;
+}
+
+function setFeedback(element, message = "", tone = "") {
+  element.textContent = message;
+  element.dataset.tone = tone;
+}
+
+
+
+const flags = ["红", "黄", "蓝"];
+const flagClasses = ["red", "yellow", "blue"];
+
+function drawFlags(board, count, groupSize, showNumbers = false, highlightEnd = false) {
+  const fragment = document.createDocumentFragment();
+  let group;
+  for (let index = 0; index < count; index += 1) {
+    if (index % groupSize === 0) {
+      group = document.createElement("div");
+      group.className = "flag-group";
+      fragment.append(group);
+    }
+    const flag = document.createElement("span");
+    flag.className = "flag " + flagClasses[index % flags.length];
+    flag.textContent = flags[index % flags.length];
+    if (showNumbers) {
+      const number = document.createElement("small");
+      number.textContent = index + 1;
+      flag.prepend(number);
+    }
+    if (highlightEnd && index === count - 1) {
+      flag.classList.add("target");
+    }
+    group.append(flag);
+  }
+  board.replaceChildren(fragment);
+}
+
+function selectOption(buttons, selected) {
+  for (const button of buttons) {
+    button.setAttribute("aria-pressed", String(button === selected));
+  }
+}
+
+drawFlags(byId("flag-row"), 12, 12);
+const groupOptions = byId("group-options").querySelectorAll("button");
+const groupFeedback = {
+  2: "第一组是红、黄，第二组是蓝、红。两组的顺序一样吗？再圈一次。",
+  3: "每组都是红、黄、蓝。再少圈一面就不能重复了，所以一个周期有 3 面。",
+  6: "两组一样！再看看圈起来的 6 面，里面能不能分成两个更短的相同小组？",
+};
+for (const button of groupOptions) {
+  button.addEventListener("click", () => {
+    const groupSize = Number(button.dataset.length);
+    selectOption(groupOptions, button);
+    drawFlags(byId("flag-row"), 12, groupSize);
+    setFeedback(byId("flag-feedback"), groupFeedback[groupSize]);
+    if (groupSize === flags.length) byId("apply-link").hidden = false;
+  });
+}
+
+
+const positionOptions = byId("position-options").querySelectorAll("button");
+const checkedPositions = new Set();
+let targetPosition = 14;
+let placedFlags = 0;
+
+function renderPositions() {
+  const groupSize = flags.length;
+  const whole = Math.floor(placedFlags / groupSize);
+  const remainder = placedFlags % groupSize;
+  const complete = placedFlags === targetPosition;
+  drawFlags(byId("position-row"), placedFlags, groupSize, true, complete);
+  const next = byId("add-flags");
+  next.disabled = complete;
+  const remaining = targetPosition - placedFlags;
+  next.textContent = complete ? "已排到目标" : remaining < groupSize ? "补排 " + remaining + " 面" : "排下一组";
+  if (!complete) {
+    setFeedback(byId("position-feedback"), "找第 " + targetPosition + " 面。已经排好 " + whole + " 整组，共 " + placedFlags + " 面。");
+    return;
+  }
+
+  checkedPositions.add(targetPosition);
+  const calculation = targetPosition + " ÷ " + groupSize + " ＝ " + whole + (remainder ? " 余 " + remainder : "");
+  const landing = remainder ? "下一组的第 " + remainder + " 面" : "第 " + whole + " 组的最后一面";
+  const color = flags[(targetPosition - 1) % groupSize];
+  const other = targetPosition === 14 ? 15 : 14;
+  const compare = checkedPositions.size === positionOptions.length ? "" : "再找找第 " + other + " 面，比较两次停在哪里。";
+  setFeedback(byId("position-feedback"), calculation + "。停在" + landing + "，是" + color + "旗。" + compare);
+  byId("position-rule").hidden = checkedPositions.size < positionOptions.length;
+  if (document.activeElement === next) {
+    const otherOption = Array.from(positionOptions).find(button => Number(button.dataset.position) === other);
+    otherOption.focus();
+  }
+}
+
+function resetPositions() {
+  placedFlags = 0;
+  renderPositions();
+}
+
+for (const button of positionOptions) {
+  button.addEventListener("click", () => {
+    targetPosition = Number(button.dataset.position);
+    selectOption(positionOptions, button);
+    resetPositions();
+  });
+}
+byId("add-flags").addEventListener("click", () => {
+  placedFlags = Math.min(placedFlags + flags.length, targetPosition);
+  renderPositions();
+});
+byId("reset-flags").addEventListener("click", resetPositions);
+renderPositions();
+
+const weekdays = ["三", "四", "五", "六"];
+let elapsed = 0;
+
+function renderWeekdayTrack() {
+  const track = byId("weekday-track");
+  const days = weekdays.slice(0, elapsed + 1).map((day, index) => {
+    const marker = document.createElement("span");
+    marker.className = "day-marker";
+    marker.textContent = "第 " + index + " 天 · 星期" + day;
+    return marker;
+  });
+  track.replaceChildren(...days);
+  setFeedback(byId("weekday-status"), elapsed === 0 ? "今天是第 0 天。" : "已经往后走了 " + elapsed + " 天，到了星期" + weekdays[elapsed] + "。");
+  const forward = byId("weekday-forward");
+  forward.disabled = elapsed === weekdays.length - 1;
+  if (forward.disabled && document.activeElement === forward) byId("transfer-answer").focus();
+}
+byId("weekday-forward").addEventListener("click", () => {
+  if (elapsed < weekdays.length - 1) elapsed += 1;
+  renderWeekdayTrack();
+});
+byId("weekday-reset").addEventListener("click", () => {
+  elapsed = 0;
+  renderWeekdayTrack();
+});
+renderWeekdayTrack();
+
+
+const guided = {
+  "transfer-unit-form": {
+    answer: 3,
+    hint: "7 天是一周。17 天里数出完整的周，再看看剩几天。",
+    solution: "17 ÷ 7 ＝ 2 余 3。过完 2 整周，又回到星期三。",
+    reveal: ["weekday-board", "transfer-form"],
+    focus: "transfer-answer",
+  },
+  "transfer-form": {
+    answer: 6,
+    hint: "从星期三出发，往后走 1 天是星期四。继续数到第 3 天。",
+    solution: "从星期三往后数 3 天，就是星期六。",
+    reveal: ["transfer-rule", "summary-link"],
+  },
+};
+
+for (const [formId, step] of Object.entries(guided)) {
+  const form = byId(formId);
+  const input = form.querySelector("input");
+  const feedback = form.querySelector('[role="status"]');
+
+  form.querySelector("[data-hint]").addEventListener("click", () => setFeedback(feedback, step.hint));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (input.readOnly) return;
+    const answer = readNumber(input);
+    if (answer === null) {
+      setFeedback(feedback, "请先填一个整数。", "error");
+      input.focus();
+      return;
+    }
+    if (answer !== step.answer) {
+      setFeedback(feedback, "再试一次。" + step.hint, "error");
+      return;
+    }
+    setFeedback(feedback, "答对了！" + step.solution, "success");
+    input.readOnly = true;
+    form.querySelector('[type="submit"]').disabled = true;
+    form.querySelector("[data-hint]").hidden = true;
+    step.reveal.forEach((id) => { byId(id).hidden = false; });
+    if (step.focus) byId(step.focus).focus();
+  });
+}
+
+
+
+const questions = [
+  {
+    prompt: "积木按「圆、方、方」反复排列。最短的重复一组有几块？",
+    unit: "块", answer: 3,
+    hint: "从第一个圆开始数，数到下一个圆出现之前。",
+    solution: "圆、方、方这 3 块会原样重复，最短的一组有 3 块。",
+  },
+  {
+    prompt: "彩旗按「红、黄、蓝」反复排列。第 20 面是红旗、黄旗还是蓝旗？红填 1，黄填 2，蓝填 3。",
+    unit: "", answer: 2,
+    hint: "先算 20 ÷ 3，看看完整分组后还剩几面。",
+    solution: "20 ÷ 3 ＝ 6 余 2。排完 6 组，再排 2 面，所以第 20 面是黄旗。",
+  },
+  {
+    prompt: "灯笼按「红、红、黄、蓝」反复排列。第 32 个是红灯笼、黄灯笼还是蓝灯笼？红填 1，黄填 2，蓝填 3。",
+    unit: "", answer: 3,
+    hint: "32 ÷ 4 的余数是 0，想想第 32 个停在最后一组的哪个位置。",
+    solution: "32 ÷ 4 ＝ 8，刚好排完 8 组。第 32 个是第 8 组的最后一个，是蓝灯笼。",
+  },
+  {
+    prompt: "今天是星期五，再过 16 天是星期几？用数字作答，星期日填 7。",
+    unit: "", answer: 7,
+    hint: "先去掉完整的周，再从星期五往后走剩下的天数。",
+    solution: "16 ÷ 7 ＝ 2 余 2。过完 2 整周还是星期五，再过 2 天就是星期日。",
+  },
+  {
+    prompt: "灯笼按「红、红、黄、蓝」反复排列。前 22 个灯笼中，一共有几个红灯笼？",
+    unit: "个", answer: 12,
+    hint: "分别数完整的组里有几个红灯笼，剩下的灯笼里有几个红灯笼。",
+    solution: "22 ÷ 4 ＝ 5 余 2。5 整组有 5 × 2 ＝ 10 个红灯笼，剩下 2 个也都是红色，一共有 12 个。",
+  },
+];
+
+let questionIndex = 0;
+let correctCount = 0;
+let mistakes = 0;
+let finished = false;
+const quizAnswer = byId("quiz-answer");
+const quizFeedback = byId("quiz-feedback");
+
+function renderQuestion(moveFocus = false) {
+  const question = questions[questionIndex];
+  finished = false;
+  mistakes = 0;
+  byId("quiz-hint").textContent="给我提示";
+  byId("quiz-progress").textContent = `第 ${questionIndex + 1} / ${questions.length} 题`;
+  byId("quiz-question").textContent = question.prompt;
+  byId("quiz-unit").textContent = question.unit;
+  quizAnswer.value = "";
+  quizAnswer.readOnly = false;
+  byId("quiz-check").disabled = false;
+  byId("quiz-hint").hidden = false;
+  byId("quiz-explanation").hidden = true;
+  byId("quiz-reveal").hidden = true;
+  byId("quiz-next").hidden = true;
+  byId("quiz-next").textContent = questionIndex === questions.length - 1 ? "看闯关结果 →" : "下一题 →";
+  setFeedback(quizFeedback);
+  if (moveFocus) byId("quiz-question").focus();
+}
+
+function closeQuestion(correct) {
+  if (finished) return;
+  finished = true;
+  if (correct) correctCount += 1;
+  const question = questions[questionIndex];
+  byId("quiz-explanation").textContent = question.solution;
+  byId("quiz-explanation").hidden = false;
+  quizAnswer.readOnly = true;
+  byId("quiz-check").disabled = true;
+  byId("quiz-hint").hidden = true;
+  byId("quiz-reveal").hidden = true;
+  byId("quiz-next").hidden = false;
+  setFeedback(quizFeedback, correct ? "答对了！" : "看看解法，再试试下一次遇到同类题时怎么想。", correct ? "success" : "");
+  byId("quiz-next").focus();
+}
+
+byId("quiz-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (finished) return;
+  const answer = readNumber(quizAnswer);
+  if (answer === null) {
+    setFeedback(quizFeedback, "请先填一个整数。", "error");
+    quizAnswer.focus();
+    return;
+  }
+  const question = questions[questionIndex];
+  if (answer === question.answer) {
+    closeQuestion(true);
+    return;
+  }
+  cycleHint(true);
+});
+
+function cycleHint(wrong){
+  if(finished)return;
+  mistakes++;
+  const more=["从第一个圆开始，依次指一指圆、方、方。下一块又是什么？","用20除以3。余数告诉你从红旗开始要数几面。","32除以4刚好分完，看一组的最后一种颜色。","16天中先走过14天，再从星期五往后数两天。","每4个中有2个红色，最后不满一组的要从头看颜色。"];
+  setFeedback(quizFeedback,(wrong?"再试一次。":"")+(mistakes===1?questions[questionIndex].hint:more[questionIndex]),wrong?"error":"");
+  byId("quiz-hint").textContent="再给一点提示";
+  if(mistakes>=2){byId("quiz-hint").hidden=true;byId("quiz-reveal").hidden=false;}
+}
+byId("quiz-hint").addEventListener("click",()=>cycleHint(false));
+byId("quiz-reveal").addEventListener("click", () => closeQuestion(false));
+byId("quiz-next").addEventListener("click", () => {
+  questionIndex += 1;
+  if (questionIndex < questions.length) {
+    renderQuestion(true);
+  } else {
+    byId("quiz-round").hidden = true;
+    byId("quiz-progress").textContent = "闯关完成";
+    byId("quiz-result").hidden = false;
+    byId("quiz-score").textContent = `你做对了 ${correctCount} / ${questions.length} 题。`;
+  window.recordMathQuizProgress?.(correctCount, questions.length);
+    byId("quiz-score").focus();
+  }
+});
+byId("quiz-restart").addEventListener("click", () => {
+  questionIndex = 0;
+  correctCount = 0;
+  byId("quiz-result").hidden = true;
+  byId("quiz-round").hidden = false;
+  renderQuestion(true);
+});
+renderQuestion();
+
+{
+  const prompt = document.getElementById("ai-prompt");
+  const copyButton = document.getElementById("copy-ai-prompt");
+  const status = document.getElementById("ai-copy-status");
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(prompt.value);
+      status.textContent = "已复制，可以粘贴到 AI 对话里。";
+    } catch {
+      prompt.focus();
+      prompt.select();
+      status.textContent = "提示词已选中，请用键盘或长按复制。";
+    }
+  });
+}
+</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('.lesson-nav a')];
+ const sections=nav.map(a=>$(a.hash.slice(1)));
+ const mark=()=>{let n=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.35)n=i});nav.forEach((a,i)=>i===n?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))};
+ window.addEventListener('scroll',mark,{passive:true});mark();
+ const first=sections[0];
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+   let s=$(a.hash.slice(1));if(!s)return;
+   if(s!==first&&typeof pauseDemo==='function')pauseDemo();
+   s.setAttribute('tabindex','-1');s.focus({preventScroll:true})
+ }));
+})();
+
+(()=>{
+const root=document.getElementById('practice');
+const question=root.querySelector('#question,#quiz-question,#quiz-prompt');
+const p=document.createElement('details');
+p.className='scratch';
+p.innerHTML='<summary>画图打草稿</summary><canvas width="1110" height="600" aria-label="用手指或鼠标画线，也可以在纸上画"></canvas><div class="actions"><button type="button" class="secondary">撤回一笔</button><button type="button" class="secondary">清空</button><span>换题会清空</span></div>';
+question.after(p);
+const can=p.querySelector('canvas'),ctx=can.getContext('2d'),[undo,clear]=p.querySelectorAll('button');
+let lines=[],active=null;
+function refresh(){
+ ctx.clearRect(0,0,1110,600);
+ for(let line of lines){
+   ctx.beginPath();ctx.moveTo(...line[0]);
+   line.forEach(pt=>ctx.lineTo(...pt));ctx.stroke();
+ }
+ undo.disabled=clear.disabled=!lines.length;
+}
+function point(e){
+ const r=can.getBoundingClientRect();
+ return [(e.clientX-r.left)*1110/r.width,(e.clientY-r.top)*600/r.height];
+}
+ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='#185875';ctx.lineWidth=7;
+can.addEventListener('pointerdown',e=>{
+ if(active!==null||e.button!==0)return;
+ active=e.pointerId;can.setPointerCapture(active);
+ let pt=point(e);lines.push([pt,[pt[0]+0.1,pt[1]]]);refresh()
+});
+can.addEventListener('pointermove',e=>{
+ if(active!==e.pointerId)return;
+ const line=lines.at(-1),pt=point(e);ctx.beginPath();ctx.moveTo(...line.at(-1));ctx.lineTo(...pt);ctx.stroke();line.push(pt)
+});
+for(const ev of ['lostpointercapture','pointerup','pointercancel'])can.addEventListener(ev,e=>{if(active===e.pointerId)active=null});
+undo.onclick=()=>{active=null;lines.pop();refresh()};
+clear.onclick=()=>{active=null;lines=[];refresh()};
+function reset(){p.open=false;clear.onclick();p.hidden=question.hidden}
+new MutationObserver(reset).observe(question,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+reset()
+})();
+
+
+</script>
+<script data-math-course-bridge>
+(() => {
+  if (window.parent === window) return;
+  const id = "第2阶段_06_周期问题.html";
+  const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
+  const send = (action, details) => window.parent.postMessage({type:"math-thinking-course-v1",id,action,...details},targetOrigin);
+  window.recordMathQuizProgress = (correct,total) => send("complete",{correct,total});
+})();
+</script>
+</body>
+</html>

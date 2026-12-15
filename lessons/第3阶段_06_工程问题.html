@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174438">
+<title>工程问题</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f8f2;
+  --white: #fff;
+  --ink: #1e362c;
+  --muted: #4d6657;
+  --green: #215b43;
+  --forest: #174333;
+  --line: #dce6da;
+  --mint: #edf5e9;
+  --gold: #f8de9c;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.65; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #aa5b17; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.wrap { width: min(960px, calc(100% - 48px)); margin-inline: auto; }
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: 124px; margin-top: clamp(12px, 3vw, 28px); padding: 20px clamp(18px, 4vw, 36px); background: var(--forest); color: #fff; border-radius: 24px; }
+.hero h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -.045em; }
+.hero-art { position: absolute; inset: 0 0 0 auto; width: 44%; pointer-events: none; }
+.hero-sun { position: absolute; right: 43px; top: 21px; width: 55px; aspect-ratio: 1; border-radius: 50%; background: var(--gold); }
+.hero-hill { position: absolute; width: 330px; height: 118px; right: -70px; bottom: -76px; border-radius: 50%; background: #30664a; transform: rotate(-14deg); }
+.hero-hill + .hero-hill { right: 28px; bottom: -85px; background: #417957; transform: rotate(13deg); }
+.hero-grove { position: absolute; bottom: 12px; right: 66px; display: flex; gap: 8px; align-items: flex-end; }
+
+.grove-tree { width: 45px; height: 73px; background: #a5cd91; clip-path: polygon(50% 0, 92% 56%, 77% 56%, 100% 83%, 59% 83%, 59% 100%, 41% 100%, 41% 83%, 0 83%, 23% 56%, 8% 56%); }
+.grove-tree:first-child { width: 34px; height: 50px; background: #79b484; }
+.grove-tree:last-child { width: 34px; height: 54px; background: #c5da9d; }
+.lesson-nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 15px 0; }
+.lesson-nav a { color: var(--muted); border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center; padding: 5px 11px; font-size: .9rem; font-weight: 750; text-decoration: none; }
+.lesson-nav a:hover { color: var(--forest); background: var(--mint); }
+.step { background: var(--white); border: 1px solid var(--line); border-radius: 22px; padding: 24px; margin-bottom: 18px; scroll-margin-top: 14px; }
+.step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.step-number { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 10px; background: var(--mint); color: var(--green); font-weight: 800; font-size: .93rem; }
+.step h2 { margin: 0; font-size: clamp(1.25rem, 4vw, 1.62rem); line-height: 1.3; }
+.step-intro { margin: 0 0 14px; color: var(--muted); }
+.lab-question { margin: 0 0 12px; padding: 10px 14px; border-radius: 11px; background: #fff3d6; }
+.lab-question strong { white-space: nowrap; }
+.lab { display: grid; gap: 12px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mode-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; border-radius: 13px; background: #f2f5ef; }
+.mode { min-height: 44px; display: grid; place-items: center; font-size: .95rem; font-weight: 700; border: 1px solid transparent; border-radius: 9px; padding: 4px 1px; text-align: center; cursor: pointer; }
+.mode:hover { background: #e4eee1; }
+.mode:has(input:checked) { color: var(--forest); background: white; border-color: #a9c2ab; box-shadow: 0 2px 4px #193d2710; }
+.mode:has(input:focus-visible) { outline: 3px solid #aa5b17; outline-offset: 2px; }
+.board { padding: 14px 17px 12px; border: 1px solid #d9e8d7; border-radius: 16px; background: linear-gradient(180deg, #edf6e9 0%, #edf6e9 68%, #e8f2e2 100%); }
+.board-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; font-weight: 740; }
+.board-head span { color: var(--muted); font-size: .84rem; font-weight: 650; }
+.road { position: relative; height: 112px; margin: 1px 12px 0; }
+.road-line { position: absolute; top: 52px; left: 0; right: 0; height: 4px; background: #7b9d86; border-radius: 6px; }
+.interval { display: grid; place-items: center; position: absolute; top: 68px; height: 22px; border-inline-start: 1px solid #a9c2a9; font-size: .75rem; color: #345a46; white-space: nowrap; }
+.interval.final-interval { border-inline-end: 1px solid #a9c2a9; }
+.interval.lit { background: #f8e9bb; color: #5a471e; }
+.point { position: absolute; top: 1px; width: var(--point-width, 44px); height: 65px; transform: translateX(-50%); padding: 0; border: 0; border-radius: 8px; display: grid; justify-items: center; background: transparent; z-index: 1; }
+.point:hover { background: #cfe5cd80; }
+.dot { position: absolute; bottom: 7px; width: 13px; height: 13px; border: 2px solid #376f51; border-radius: 50%; background: white; }
+.point[data-allowed=false] .dot { border-color: #5c7564; border-style: dashed; background: #e6f0e3; }
+.point[data-planted=true] .dot { background: #286a49; border-color: #286a49; }
+.tree { position: absolute; width: min(26px, 85%); height: 35px; bottom: 16px; transform-origin: bottom; animation: grow .26s ease-out; background: #347c55; clip-path: polygon(50% 0, 88% 46%, 75% 46%, 100% 79%, 62% 79%, 62% 100%, 38% 100%, 38% 79%, 0 79%, 25% 46%, 12% 46%); }
+.end-label { position: absolute; top: 91px; color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.end-label.start { left: 0; }
+.end-label.end { right: 0; }
+.board-caption { margin: 2px 0 0; color: #365643; font-size: .93rem; min-height: 1.6em; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stat { display: flex; justify-content: space-between; align-items: center; gap: 4px 8px; flex-wrap: wrap; min-width: 0; background: #f6f8f3; border: 1px solid var(--line); border-radius: 12px; padding: 7px 12px; color: var(--muted); font-size: .9rem; }
+.stat strong { font-size: 1.13rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rule { margin: 0; padding: 9px 12px; background: #fff3d6; border-radius: 11px; font-size: .94rem; }
+.rule span { display: block; }
+.math { font-weight: 800; font-variant-numeric: tabular-nums; }
+.actions, .question-controls, .answer-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.primary, .secondary, .next-link { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border: 1px solid transparent; border-radius: 11px; font-weight: 750; text-decoration: none; padding: 7px 13px; }
+.primary { color: white; background: var(--green); }
+.primary:hover { background: var(--forest); }
+.primary:disabled { color: #516257; background: #e8eee7; }
+.secondary { background: white; border-color: #b9caba; }
+.secondary:hover, .next-link:hover { background: var(--mint); }
+.next-link { color: var(--green); border-color: var(--line); margin-top: 12px; }
+.lab .next-link { justify-self: start; margin-top: 0; }
+.settings { border-top: 1px solid var(--line); padding-top: 4px; }
+details summary { color: var(--green); cursor: pointer; font-weight: 700; min-height: 44px; padding: 8px 0; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; padding: 6px 12px 10px; background: #f6f8f3; border-radius: 11px; }
+.range-label { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; font-size: .91rem; }
+.range-label output { font-weight: 800; color: var(--green); }
+input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--green); cursor: pointer; }
+.formula { background: var(--mint); border-radius: 11px; padding: 10px 12px; margin: 0 0 12px; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .94rem; }
+th, td { padding: 8px 10px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { color: #345340; font-size: .84rem; }
+th:last-child, td:last-child { text-align: right; white-space: nowrap; }
+.transfer { margin: 12px 0 0; color: var(--muted); font-size: .92rem; }
+.practice-head .progress { margin-left: auto; color: var(--green); font-size: .87rem; font-weight: 750; white-space: nowrap; }
+.question-meta { margin: 12px 0 3px; color: var(--muted); font-size: .88rem; font-weight: 700; }
+.question { margin: 0 0 14px; max-width: 36em; font-size: 1.11rem; font-weight: 750; }
+.answer-row input { width: 93px; min-height: 44px; padding: 7px 10px; color: var(--ink); border: 1px solid #91a89a; border-radius: 10px; }
+.feedback { margin: 9px 0; }
+.feedback:empty { margin: 0; }
+.feedback[data-tone=success] { color: var(--green); font-weight: 750; }
+.feedback[data-tone=error] { color: #963d24; }
+.explanation { margin: 10px 0 0; background: var(--mint); padding: 10px 12px; border-radius: 11px; }
+.question-controls { margin-top: 10px; }
+.summary { font-size: 1.18rem; font-weight: 750; }
+@keyframes grow { from { transform: scale(.4); opacity: .35; } to { transform: scale(1); opacity: 1; } }
+@media (max-width: 520px) {
+  .wrap { width: calc(100% - 24px); }
+  .hero { min-height: 94px; border-radius: 16px; }
+  .hero-sun { right: 16px; top: 16px; width: 36px; }
+  .hero-grove { right: 20px; bottom: 9px; transform: scale(.66); transform-origin: right bottom; }
+  .hero-hill { width: 190px; height: 100px; right: -30px; bottom: -68px; }
+  .hero-hill + .hero-hill { right: 8px; bottom: -76px; }
+  .lesson-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 5px 0; gap: 0; }
+  .lesson-nav a { justify-content: center; padding-inline: 2px; font-size: .82rem; text-align: center; }
+  .lab-question { padding: 9px 11px; }
+
+  .step { padding: 13px; border-radius: 15px; }
+  .step-intro { font-size: .92rem; margin-bottom: 9px; }
+  .mode { font-size: .85rem; }
+  .board { padding: 9px 10px; }
+  .road { margin-inline: 10px; }
+  .interval { font-size: .68rem; }
+  .board-caption { font-size: .84rem; }
+  .stat { padding: 6px 8px; }
+  .stat strong { font-size: 1.03rem; }
+  .settings-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  th, td { padding-inline: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .tree { animation: none; }
+}
+
+
+body .step-intro, body .board-caption, body .stat, body .rule, body .lesson-nav a {font-size: 1rem;}
+.hero h1 { max-width: 100%; overflow-wrap: anywhere; letter-spacing: -.025em; }
+.hero-art { opacity: .52; }
+#visual { margin: 12px 0; }
+.board-head, .board-caption { overflow-wrap: anywhere; }
+#visual svg { display: block; width: min(100%, 560px); height: auto; margin: 0 auto; }
+.visual-rows { display: grid; gap: 8px; }
+.visual-row { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.visual-row > strong { color:#215b43; margin-right: 4px; }
+.chip { display:inline-grid; place-items:center; min-width:29px; min-height:28px; padding: 1px 5px; border: 1px solid #7fa68c; border-radius: 6px; background: #fff; color:#214233; }
+.chip.a { background: #aed6ba; }
+.chip.b { background: #bcdde8; border-color: #7ca7b6; color:#113b4a; }
+.chip.c { background: #f8de9c; border-color: #aa8543; color:#422c08; }
+.chip.off { border-style:dashed; background:transparent; }
+.chip.cut { background:#fff; text-decoration:line-through; border-color:#a75b43; }
+.plot-bar { display:flex; min-height:28px; width:100%; gap:2px; }
+.plot-bar > span { display:grid; place-items:center; border-radius:5px; min-width:0; color:#183c2a; background:#aed6ba; overflow:hidden; white-space:nowrap; }
+.plot-bar > span.b { background:#bcdde8; color:#113b4a; }
+.plot-bar > span.c { background:#f8de9c; color:#422c08; }
+.plot-bar > span.off { background:#f7fbf5; border:1px dashed #7fa68c; }
+#visual table { table-layout:fixed; }
+#visual td, #visual th { text-align:center; white-space:normal; overflow-wrap:anywhere; font-size:1rem; }
+#visual tr.mark { background:#fff3d6; }
+.method-name {margin:0 0 8px; color:var(--forest); font-size:1.06rem;}
+.method-steps {margin:0; padding-inline-start:1.5em;}
+.method-steps li + li {margin-top:5px;}
+.quiz-scene {padding:8px 12px; background:var(--mint); color:var(--forest); font-weight:700; border-radius:11px; margin:0 0 12px;}
+.hint-steps {padding:8px 12px 8px 32px; background:var(--mint); border-radius:11px;}
+#ai-prompt {display:block; width:100%; margin:8px 0; padding:8px; font:inherit; color:inherit; resize:vertical; }
+#parameter {height:44px;}
+@media (max-width:520px) {
+  .lesson-nav {display:grid; grid-template-columns:repeat(5,minmax(0,1fr));}
+  .lesson-nav a {line-height:1.2; overflow-wrap:anywhere; padding-inline:3px;}
+  .hero-art {opacity:.34;}
+  .chip {min-width:24px; min-height:25px; padding-inline:3px;}
+}
+
+
+[hidden]{display:none!important}
+body :is(button,.step-intro,.board-caption,.stat,.rule,.range-label,.lesson-nav a,.feedback,.method-steps,summary,.explanation,.question-meta,.transfer,.formula){font-size:1rem}
+button,summary,input[type=range],.lesson-nav a{min-height:44px}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #176290;outline-offset:3px}
+.step,.lab,.board,.actions,.stat,fieldset,form{min-width:0}
+.step{overflow-wrap:anywhere}
+button,input,textarea{max-width:100%}
+@media(max-width:520px){
+ body .lesson-nav{display:flex;flex-wrap:wrap;gap:2px 6px;justify-content:center}
+ body .lesson-nav a{padding:5px 6px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#rewind:disabled{color:#657369;background:#f4f5f1;border-color:#dde4dc}
+#stepMeter{font-weight:500;color:#365643}
+#visual .plot-bar{gap:0}
+#visual .plot-bar>span{border-radius:3px;box-shadow:inset 0 0 0 1px #36564333}
+#visual .plot-bar>span.off{border:none;outline:1px dashed #7fa68c;outline-offset:-1px}
+#visual .aligned .visual-row{display:grid;grid-template-columns:repeat(var(--cells),minmax(0,1fr));gap:2px}
+#visual .aligned strong{grid-column:1/-1}
+#visual .aligned .chip{min-width:0;padding-inline:0;white-space:nowrap}
+@media(max-width:520px){
+ #experiment .actions{display:grid;grid-template-columns:1fr 1fr}
+ #experiment .actions button{padding:6px 3px}
+ #visual td,#visual th{padding:5px 1px}
+ #visual .aligned{font-size:clamp(12px,3.9vw,16px)}
+}
+#visual .visual-row{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+#visual .chip{min-width:0;padding:0}
+#visual .chip:nth-child(3n+1){border-left:3px solid #215b43}
+.hero{min-height:92px;padding-block:16px;margin-top:14px}
+body .lesson-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+body .lesson-nav a{justify-content:center;font-size:16px;padding:6px 2px;line-height:1.25;text-align:center;white-space:normal;color:#285945}
+.lesson-nav a[aria-current=step]{background:#dfeee3;color:#174333}
+body .step{scroll-margin-top:8px}
+body .step h2{line-height:1.35}
+.toSummary,.guideNext{display:inline-flex;align-items:center;justify-content:center;font:inherit;line-height:1.35;min-height:44px;font-weight:650;color:#215b43;text-decoration:none;background:white;border:1px solid #afc8b6;border-radius:10px;padding:8px 13px;cursor:pointer}
+.toSummary,.guideNext{background:#215b43;color:white;border-color:#215b43;opacity:1}
+.toSummary,.guideNext{margin-top:12px;align-self:start;justify-self:start}
+#experiment .range-label{margin-bottom:6px;font-weight:650}
+#experiment .actions:has(#advance){display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:7px}
+#experiment #advance{font-size:17px;min-height:48px}
+#visual svg{max-height:280px}
+#visual .visual-row strong{font-weight:650}
+#visual.interact{cursor:pointer;border-radius:9px}
+#visual.interact:focus-visible{outline:3px solid #176290}
+#visual.interact:hover{box-shadow:0 0 0 2px #b9d6ba}
+#practice .question{line-height:1.65}
+#practice .answer-row{align-items:center}
+#practice #answerUnit{font-weight:700}
+#practice .quiz-scene#category{background:none;padding:0;margin:4px 0;color:#496959}
+#practice .question-controls{margin-top:6px}
+#practice #feedback,#practice #quiz-feedback{overflow-wrap:anywhere}
+#practice .hint-steps{line-height:1.65}
+#practice .choiceBox{display:flex;flex-wrap:wrap;gap:8px}
+#practice .choiceBox button{flex:1;min-width:64px}
+#practice .choiceBox button[aria-pressed=true]{background:#215b43;color:white}
+#practice .choiceBox button[aria-pressed=true]:disabled{opacity:1}
+@media(max-width:620px){
+body .hero{min-height:66px;padding:12px 14px;border-radius:14px;margin-top:10px}
+body .hero h1{font-size:clamp(22px,6vw,28px);max-width:100%}
+body .lesson-nav{gap:2px;margin:5px 0}
+body .lesson-nav a{font-size:16px;padding-inline:0}
+body .step{padding:13px}
+body .step h2{font-size:20px}
+#experiment .actions:has(#advance){grid-template-columns:1fr 1fr 1fr;gap:6px}
+#experiment #advance{grid-column:1/-1}
+#experiment .lab{gap:8px}
+#experiment .board-head{line-height:1.35}
+#stepMeter{font-size:15px}
+#practice .answer-row #submit{flex:1}
+#practice #answer[type=text]{max-width:86px}
+#practice .answer-row{gap:6px}
+}
+
+
+#experiment>.toSummary:not(.ready):not([hidden]){color:#215b43;background:white;border-color:#a9c6b4}
+#experiment:has(>.toSummary.ready) #advance{background:#fff;color:#215b43;border-color:#a9c6b4}
+#practice .question-controls button,#practice #hint,#practice #quiz-hint{min-height:46px}
+.lab button:not(:disabled):active{box-shadow:inset 0 0 0 2px #eead43}
+#practice .scratch{margin:6px 0;max-width:600px;border-block:1px solid #deebe1}
+.scratch summary{padding:8px 0;cursor:pointer;min-height:44px;font-size:16px;color:#215b43;font-weight:650}
+.scratch canvas{display:block;width:100%;aspect-ratio:1.85;height:auto;touch-action:none;cursor:crosshair;border:1px solid #9fb8ac;border-radius:10px;background:radial-gradient(circle,#d8e1dc 1px,transparent 1.5px) 0 0/18px 18px,#fff}
+.scratch .actions{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
+.scratch .actions button{min-height:44px;padding:6px 10px}
+.scratch .actions span{font-size:16px;color:#496559}
+
+
+body .lesson-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+body .lesson-nav a{white-space:normal;text-align:center;line-height:1.3;min-width:0;padding-inline:2px}
+body .lesson-nav a[aria-current=step]{background:#dceee2}
+.xt-lead{margin:4px 0 12px;font-size:17px;line-height:1.6}
+.xt-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}
+.xt-table th,.xt-table td,.xt-table th:last-child,.xt-table td:last-child{white-space:normal;vertical-align:middle;line-height:1.5;text-align:center;overflow-wrap:anywhere;font-size:16px;padding:9px 6px;border-bottom:1px solid #dce6da}
+.xt-table th{background:#eaf3e9;color:#214935}
+.xt-table tbody tr:nth-child(even){background:#f7f9f5}
+.xt-table td:last-child{color:#215b43;font-weight:700}
+.xt-table tr.gold td{background:#ffefc7}
+#rules .formula{margin:12px 0 2px;font-size:16px}
+.xt-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0;padding:4px;background:#f0f4ef;border-radius:13px}
+.xt-mode button{font:inherit;cursor:pointer;font-size:16px;line-height:1.36;font-weight:650;color:#215b43;border-radius:10px;min-height:44px;background:#fff;border:1px solid #bdd3c3;padding:6px 4px}
+.xt-mode button[aria-pressed=true]{color:white;background:#215b43;border-color:#215b43}
+.xt-mode button:hover{box-shadow:inset 0 0 0 2px #96c9ad}
+#extension .board{margin:12px 0;background:#f4f9f3;min-width:0}
+#extension .xt-question{margin:0 0 8px;font-weight:650;font-size:17px}
+#xt-view{max-width:540px;margin:10px auto}
+#xt-view svg{width:100%;height:auto;display:block;max-width:370px;margin:auto}
+#xt-view .xt-table td{background:white}
+#xt-view .xt-table tr.gold td{background:#ffe7ac}
+#xt-caption{margin:6px 0 0;min-height:1.6em;line-height:1.55;font-size:16px}
+#extension .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#extension button{font-size:16px;min-height:44px;cursor:pointer}
+#extension .actions button:disabled{opacity:.55;cursor:default}
+#xt-rule{display:block;margin:12px 0 0;line-height:1.6;background:#fff3d6;font-size:16px;padding:12px;border-radius:10px}
+#xt-rule[hidden]{display:none}
+.xt-progress{margin-left:auto;color:#3c604b;font-variant-numeric:tabular-nums}
+.xt-rack{display:grid;grid-template-columns:repeat(var(--cols),1fr);max-width:min(100%,calc(var(--cols)*52px));margin:6px auto;gap:3px}
+.xt-rack span{background:white;display:grid;place-items:center;box-sizing:border-box;border-radius:5px;border:1px solid #b6ccbb;min-height:30px;min-width:0;line-height:1.3;text-align:center;font-weight:650;padding-block:4px}
+.xt-rack span.green{background:#9dd2b1;border-color:#518e68}
+.xt-rack span.blue{background:#afd9ed;border-color:#5188a4}
+.xt-rack span.gold{background:#ffdc88;border-color:#b4872d}
+.xt-rack span.edge{border:2px dashed #995024}
+.xt-rack span.gone{visibility:hidden}
+.xt-bars{display:grid;grid-template-columns:4em 1fr 2em;align-items:center;gap:5px;min-height:36px}
+.xt-bars span{background:#e1e9e2;border-radius:5px;overflow:hidden}
+.xt-bars i{display:block;height:22px;background:#74b891;border-radius:4px}
+.xt-bars:nth-child(2n) i{background:#8cbfd3}
+.xt-pile{display:flex;align-items:center;gap:6px;margin:12px 0;flex-wrap:nowrap}
+.xt-pile i{width:22px;min-width:0;aspect-ratio:1;border-radius:50%;background:#97cba9;border:1px solid #50795f}
+.xt-pile:nth-child(even) i{background:#afd9ed}
+.xt-eq{font-size:clamp(18px,4vw,25px);text-align:center;font-weight:750;padding:14px 4px;color:#215b43}
+.xt-group{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0;justify-content:center}
+.xt-group b{border:1px solid #719e84;background:#d4eddb;padding:3px 5px;border-radius:7px;color:#215b43}
+.xt-square .xt-rack{gap:1px}
+.xt-square .xt-rack span{aspect-ratio:1;border-radius:0;min-height:0;padding:0}
+.xt-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:#215b43;border:1px solid #b8cdbd;border-radius:11px;padding:8px 12px;margin-top:12px}
+.xt-link:hover{background:#eaf3e9}
+#method-summary .xt-method,#method .xt-method{margin:10px 0 0;color:#345743;font-size:16px}
+@media(max-width:620px){
+ body .lesson-nav a{font-size:16px;line-height:1.3;padding:6px 0}
+ body .lesson-nav{gap:2px}
+ .xt-table td,.xt-table th,.xt-table th:last-child,.xt-table td:last-child{padding:8px 3px}
+ #extension .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #extension .actions button{padding:7px 3px}
+ #extension .actions .xt-progress{margin:0;text-align:center}
+ #xt-next{grid-column:1/-1}
+}
+@media(max-width:400px){body .lesson-nav a{word-break:keep-all;overflow-wrap:anywhere}body .lesson-nav a span{display:block}body .lesson-nav a{flex-direction:column}}
+
+
+.xt-rack span.both{background:linear-gradient(90deg,#9dd2b1 33.33%,#afd9ed 33.33%)}
+
+#xt-view.fixed-size .xt-rack{max-width:calc(var(--cols)*6.25%);gap:0}
+#xt-view.fixed-size{display:grid;align-items:center;min-height:clamp(76px,19vw,142px)}
+#xt-view.fixed-size .xt-rack{width:100%}
+
+#visual .visual-row .chip:nth-child(3n+1){border-left:3px solid #397a5c}#visual .visual-row .chip:nth-child(3n){margin-right:3px}
+.paint{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;border:5px solid #95704e;background:#f9f1dd;padding:2px;max-width:450px;margin:auto}.paint b{background:repeating-linear-gradient(0deg,#ebd0ac 0px 10px,#fff 10px 12px);min-height:36px;display:grid;place-items:center}.paint .green{background:#9bdab7}.paint .sky{background:#acdcef}
+#visual .paint .chip{min-width:0;border:none;border-radius:1px}
+</style>
+</head>
+<body>
+<div class="wrap"><main>
+<header class="hero"><h1>工程问题</h1><div class="hero-art" aria-hidden="true"><span class="hero-sun"></span><span class="hero-hill"></span><span class="hero-hill"></span></div></header>
+<nav class="lesson-nav" aria-label="学习步骤"><a href="#experiment"><span>动手</span><span>探索</span></a><a href="#rules"><span>发现</span><span>规律</span></a><a href="#extension"><span>拓展</span><span>应用</span></a><a href="#method-summary"><span>方法</span><span>小结</span></a><a href="#practice"><span>闯关</span><span>练习</span></a></nav>
+<section class="step" id="experiment" aria-labelledby="lab-title"><div class="step-head"><span class="step-number" aria-hidden="true">1</span><h2 id="lab-title">把两人的每日进度合起来</h2></div><p class="lab-question" id="scenario"></p><div class="lab"><div class="board"><div class="board-head"><strong id="board-label"></strong><span id="stepMeter"></span></div><div id="visual"></div><p class="board-caption" id="caption" role="status"></p></div><div class="stats" id="stats"></div><p class="rule" id="conclusion" role="status" hidden></p><div class="actions"><button class="primary" id="advance" type="button"></button><button class="secondary" id="rewind" type="button">退一步</button><button class="secondary" id="demo" type="button">看演示</button><button class="secondary" id="reset" type="button">重置</button></div></div><a class="toSummary" href="#rules">去看规律 →</a></section>
+<section class="step" id="rules" aria-labelledby="rules-title"><div class="step-head"><span class="step-number" aria-hidden="true">2</span><h2 id="rules-title">发现规律</h2></div><p class="xt-lead">把一条路看成 18 格。合做时，哪两样可以相加？</p><table class="xt-table" aria-label="对照几种情况"><thead><tr><th>谁来铺</th><th>每天铺几格</th><th>铺完用时</th></tr></thead><tbody><tr><td>只有甲</td><td>1 格</td><td>18 天</td></tr><tr><td>只有乙</td><td>2 格</td><td>9 天</td></tr><tr><td>甲和乙</td><td>3 格</td><td>6 天</td></tr></tbody></table><p class="formula">共同做时，每天完成的部分等于两人各自一天完成的部分之和。合做时间＝1÷（甲每天完成的分数＋乙每天完成的分数）。</p><a class="xt-link" href="#extension">看看先做再合作 ↓</a></section>
+<section class="step" id="extension" aria-labelledby="ext-title">
+<div class="step-head"><span class="step-number" aria-hidden="true">3</span><h2 id="ext-title">拓展：先做再合作</h2></div>
+<div class="xt-mode" role="group" aria-label="切换对比条件"><button type="button" aria-pressed="true">一起开始</button><button type="button" aria-pressed="false">甲先做两天</button></div>
+<div class="board">
+<p class="xt-question" id="xt-question"></p>
+<div id="xt-view" class="xt-view"></div>
+<p id="xt-caption" class="board-caption" role="status"></p>
+</div>
+<div class="actions"><button class="primary" type="button" id="xt-next"></button><button class="secondary" type="button" id="xt-prev">退一步</button><button class="secondary" type="button" id="xt-play">看演示</button><button class="secondary" type="button" id="xt-reset">重来</button><span class="xt-progress" id="xt-progress"></span></div>
+<p class="rule" id="xt-rule" hidden role="status"></p><a class="xt-link" href="#method-summary">回顾方法 ↓</a></section>
+<section class="step" id="method-summary" aria-labelledby="method-title"><div class="step-head"><h2 id="method-title">方法小结</h2></div><h3 class="method-name">把总工作量看成1</h3><ol class="method-steps"><li>分别求两人一天完成的分数。</li><li>把每日两份进度相加，再用总量除以合做效率。</li><li>单独做的部分先扣除，用剩下的工作量除以合做效率。</li></ol><a class="next-link" href="#practice">开始闯关</a></section>
+<section class="step" id="practice" aria-labelledby="practice-title"><div class="step-head practice-head"><span class="step-number" aria-hidden="true">4</span><h2 id="practice-title" tabindex="-1">闯关练习</h2><span class="progress" id="progress"></span></div><div id="quiz"><p class="quiz-scene" id="category"></p><p class="question" id="question"></p><div class="choiceBox" id="choiceBox" hidden></div><form class="answer-row" id="answer-form"><label for="answer">答案</label><input id="answer" type="text" inputmode="decimal" maxlength="24" autocomplete="off" aria-describedby="question answerUnit"><span id="answerUnit"></span><button class="primary" id="submit" type="submit">检查答案</button></form><p class="feedback" id="feedback" role="status"></p><ol class="hint-steps" id="hints" aria-label="提示" aria-live="polite" hidden></ol><details id="explanation" hidden><summary>看完整解析</summary><p class="explanation" id="solution"></p></details><div class="question-controls"><button class="secondary" id="hint" type="button">给我提示</button><button class="primary" id="next" type="button" hidden>下一题</button></div></div><div id="done" hidden><p class="summary" id="score" role="status"></p><button class="primary" type="button" id="reviewMissed" hidden>只练需要巩固的题</button> <button class="secondary" type="button" id="retry">再闯一轮</button></div></section>
+<section class="step" id="ai-followup" aria-labelledby="ai-title"><details><summary><span id="ai-title">AI 自由追问</span></summary><p>复制下面的提示词，粘贴到你使用的 AI 对话里，再告诉它你卡在哪一步。</p><textarea id="ai-prompt" aria-label="AI 陪学提示词" rows="7" readonly></textarea><button class="secondary" id="copy" type="button">复制提示词</button><p id="copy-status" role="status"></p></details></section>
+  
+  </main></div>
+<script>
+const lesson = {"title":"工程问题","action":"把两人的每日进度合起来","quiz":[{"prompt":"甲单独做10天，每天做全工程的几分之一？填分母。","answer":10,"hints":["把全工程看成1。","均分给10天。"],"solution":"每天完成1÷10＝1/10，分母为10。","unit":""},{"prompt":"两人单独做各需8天，合做几天完成？","answer":4,"hints":["每人每天做1/8，合做时加起来。","一天完成2/8。"],"solution":"1÷（1/8＋1/8）＝4（天）。","unit":"天"},{"prompt":"甲10天做完、乙15天做完，合做需要几天？","answer":6,"hints":["两人效率分别是1/10和1/15。","都换成以30作分母。"],"solution":"1÷（3/30＋2/30）＝6（天）。","unit":"天"},{"prompt":"甲乙合做6天完成，甲单独做10天，乙单独做几天？","answer":15,"hints":["从合做效率里扣去甲的效率。","计算1/6－1/10。"],"solution":"1/6－1/10＝1/15，乙单独做15天。","unit":"天"},{"prompt":"修路甲每天做全长的1/8，乙每天做1/8。甲先做2天，再合做，还要几天完成？","answer":3,"hints":["先求剩下多少工程。","剩余6/8，每天合做2/8。"],"solution":"（1－2/8）÷（2/8）＝3（天）。","unit":"天"}]};
+const model = (i,s)=>{
+ const end=(i+2)*2,a=end*3,b=end*1.5,units=end*3;
+ return {parameter:a+'天',scenario:'刷同一面墙，甲单独刷要'+a+'天，乙单独做要'+b+'天。两人合做几天？',label:'每天做 3 格，甲做 1 格，乙做 2 格。',visual:'<div class="paint">'+times(units,k=>'<b class="chip '+(k<s*3?k%3?'sky':'green':'')+'">'+(k<s*3?k%3?'乙':'甲':'')+'</b>').join('')+'</div>',caption:s?'每天甲完成1格，乙完成2格，合起来3格。':'先把工作分成'+units+'小格。',stats:[['已做',s*3+' 格，共 '+units+' 格'],['用了',s+'天']],end,next:'合做一天',rule:'每天合做 1/'+a+'＋1/'+b+'＝1/'+end+'；1÷（1/'+end+'）＝'+end+'天。'};
+};
+
+const $ = id => document.getElementById(id);
+const times = (count, make) => Array.from({length:count}, (_, i) => make(i));
+const chip = (text, color = '') => '<span class="chip '+color+'">'+text+'</span>';
+const row = (label, content) => '<div class="visual-row">'+(label ? '<strong>'+label+'</strong>' : '')+content+'</div>';
+const rows = (...items) => '<div class="visual-rows">'+items.join('')+'</div>';
+const bar = (label, total, ...segments) => row(label,'<div class="plot-bar">'+segments.filter(([size])=>size>0).map(([size, name, color=''])=>'<span class="'+color+'" style="flex:0 1 '+(100*size/total)+'%">'+name+'</span>').join('')+'</div>');
+const table = (heads, data, active=-1) => '<table><thead><tr>'+heads.map(value=>'<th scope="col">'+value+'</th>').join('')+'</tr></thead><tbody>'+data.map((line,i)=>'<tr'+(i===active?' class="mark"':'')+'>'+line.map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const colors = {a:'#aed6ba',b:'#bcdde8',c:'#f8de9c',off:'#f7fbf5',ink:'#215b43'};
+const svg = (w,h,content) => '<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" focusable="false">'+content+'</svg>';
+const rect = (x,y,w,h,fill='a',edge='#557b67')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+colors[fill]+'" stroke="'+edge+'"/>';
+const line = (x,y,x2,y2,color='#215b43',width=2)=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'"/>';
+const circle = (x,y,r,fill='a')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+colors[fill]+'" stroke="#557b67"/>';
+const txt = (x,y,value,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="15" font-weight="650" fill="#173d30">'+value+'</text>';
+const poly = (points,fill='a')=>'<polygon points="'+points+'" fill="'+colors[fill]+'" stroke="#557b67" stroke-width="1.5"/>';
+const cells = (w,h) => times(h,y=>times(w,x=>[x,y])).flat();
+const gcd = (a,b) => b===0 ? a : gcd(b,a%b);
+const divs = n => times(n,i=>i+1).filter(k=>n%k===0);
+const exampleIndex=1;
+let step=0;
+let timer=null;
+function stopDemo() {
+  clearInterval(timer);
+  timer=null;
+}
+function draw() {
+  const index = exampleIndex;
+  const scene = model(index,step);
+  $('scenario').textContent = scene.scenario;
+  $('board-label').textContent = scene.label;
+  $('visual').innerHTML = scene.visual;
+  $('visual').firstElementChild.classList.add('aligned');$('visual').firstElementChild.style.setProperty('--cells',9);
+  $('stepMeter').textContent=step===0?'共 '+scene.end+' 步':'第 '+step+' / '+scene.end+' 步';
+  $('rewind').disabled=step===0;
+  $('demo').setAttribute('aria-pressed',String(timer!==null));
+
+  $('visual').setAttribute('role','img');
+  $('visual').setAttribute('aria-label',[scene.label,scene.caption,...scene.stats.map(pair=>pair.join(' '))].join('。'));
+  $('caption').textContent = scene.caption;
+  const direct="点墙面，看看两人一天能刷几格";
+  const picture=$('visual');
+  if(direct && step<scene.end){
+    picture.classList.add('interact');
+    picture.setAttribute('role','button');picture.tabIndex=0;
+    picture.setAttribute('aria-label',scene.next+'。'+picture.getAttribute('aria-label'));
+    if(!step)$('caption').textContent=direct+'。';
+  }else{
+    picture.classList.remove('interact');picture.removeAttribute('tabindex');
+  }
+
+  
+  $('stats').innerHTML = scene.stats.map(([key,value])=>'<div class="stat"><span>'+key+'</span><strong>'+value+'</strong></div>').join('');
+  const complete = step >= scene.end;
+  $('conclusion').hidden = !complete;
+  $('conclusion').textContent = complete ? scene.rule : '';
+  $('advance').textContent = complete ? '再做一次' : scene.next;
+  const forward=document.querySelector('.toSummary');
+  forward.textContent=complete?'发现规律 →':'去看规律 →';
+  forward.classList.toggle('ready',complete);
+  $('demo').textContent = timer===null ? (step>0 && !complete ? '继续演示' : '看演示') : '暂停演示';
+  return complete;
+}
+function advance() {
+  stopDemo();
+  const scene=model(exampleIndex,step);
+  step=step>=scene.end ? 0 : step+1;
+  draw();
+}
+function reset() {
+  stopDemo();
+  step=0;
+  draw();
+}
+$('rewind').addEventListener('click',()=>{
+  stopDemo();
+  step=Math.max(0,step-1);
+  draw();
+  if(!step) $('advance').focus();
+});
+$('advance').addEventListener('click',advance);
+$('reset').addEventListener('click',reset);
+$('reset').textContent='从头做';
+$('demo').addEventListener('click',()=>{
+  if(timer!==null) {
+    stopDemo();
+    draw();
+    return;
+  }
+  if(draw()) step=0;
+  timer=setInterval(()=>{
+    step++;
+    if(draw()) {
+      stopDemo();
+      draw();
+    }
+  },2100);
+  draw();
+});
+
+function pauseDemo(){if(timer!==null){stopDemo();draw();}}
+$('visual').addEventListener('click',()=>{if($('visual').classList.contains('interact'))advance()});
+$('visual').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('visual').classList.contains('interact')){e.preventDefault();advance();if(!$('conclusion').hidden)document.querySelector('.toSummary').focus()}});
+document.querySelector('.toSummary').addEventListener('click',pauseDemo);
+window.addEventListener('pagehide',pauseDemo);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseDemo();});
+document.querySelectorAll('.lesson-nav a,.lab a').forEach(link=>link.addEventListener('click',pauseDemo));
+draw();
+const labels=['先试一试','再想一想','自己算一算','换个问法','挑战一下'];
+const fullQuiz=lesson.quiz;
+const revisit=new Set();
+let current=0;
+let firstTry=0;
+let assisted=false;
+let hintCount=0;
+let solved=false;
+let correct=0;
+const progress = $('progress');
+const input = $('answer');
+function showQuestion() {
+  assisted=false;
+  $('hint').textContent='给我提示';
+  hintCount=0;
+  solved=false;
+  input.value='';
+  input.readOnly=false;
+  $('submit').disabled=false;
+  $('feedback').textContent='';
+  $('feedback').removeAttribute('data-tone');
+  $('hints').replaceChildren();
+  $('hints').hidden=true;
+  $('explanation').hidden=true;
+  $('explanation').open=false;
+  $('hint').hidden=false;
+  $('next').hidden=true;
+  $('next').textContent=current===lesson.quiz.length-1 ? '看闯关结果' : '下一题';
+  progress.textContent='第 '+(current+1)+' / '+lesson.quiz.length+' 题';
+  $('category').textContent=lesson.quiz!==fullQuiz?'再练一次':'';
+  $('category').hidden=lesson.quiz===fullQuiz;
+  $('question').textContent=lesson.quiz[current].prompt;
+  const q=lesson.quiz[current];
+  $('answerUnit').textContent=q.unit;
+  $('answer').inputMode=Number.isInteger(q.answer)?'numeric':'decimal';
+  $('answer-form').hidden=!!q.options;
+  $('choiceBox').hidden=!q.options;
+  $('choiceBox').replaceChildren();
+  (q.options||[]).forEach((label,k)=>{
+    const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;
+    b.onclick=()=>{input.value=k+(q.options[0]==='书'?1:0);
+      for(const opt of $('choiceBox').children)opt.setAttribute('aria-pressed',String(b===opt));
+      $('answer-form').requestSubmit()};
+    $('choiceBox').append(b);
+  });
+  $('solution').textContent=q.hints[0]+' '+q.solution;
+}
+function revealHint() {
+  if(solved || hintCount>lesson.quiz[current].hints.length) return;
+  assisted=true;
+  revisit.add(lesson.quiz[current]);
+  const question=lesson.quiz[current];
+  if(hintCount<question.hints.length) {
+    const item=document.createElement('li');
+    item.textContent=question.hints[hintCount++];
+    $('hints').append(item);
+    $('hints').hidden=false;
+    $('hint').textContent=hintCount===question.hints.length?'看完整解析':'再给一点提示';
+    return;
+  }
+  hintCount++;
+  $('explanation').hidden=false;
+  $('explanation').open=true;
+  $('explanation').querySelector('summary').focus();
+  $('hint').hidden=true;
+  $('next').hidden=false;
+  $('next').textContent=current===lesson.quiz.length-1?'看结果，稍后再练':'先跳过，稍后再练';
+}
+$('hint').addEventListener('click',revealHint);
+$('answer-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(solved) return;
+  const feedback=$('feedback');
+  const value=input.value.trim().replace(/[０-９]/g,d=>String(d.charCodeAt(0)-65296)).replace('．','.');
+  if(!/^\d{1,6}(?:\.\d{1,6})?$/.test(value) || !Number.isFinite(Number(value))) {
+    feedback.dataset.tone='error';
+    feedback.textContent='请输入题目所问的数字。';
+    input.focus();
+    return;
+  }
+  const question=lesson.quiz[current];
+  if(Number(value)===question.answer) {
+    solved=true;
+    for(const opt of $('choiceBox').children)opt.disabled=true;
+    $('hints').hidden=true;
+    correct++;
+    if(!assisted)firstTry++;
+    input.readOnly=true;
+    $('submit').disabled=true;
+    feedback.dataset.tone='success';
+    feedback.textContent='答对了！'+question.solution;
+    $('hint').hidden=true;
+    $('explanation').hidden=false;
+    $('explanation').open=false;
+    $('next').textContent=current===lesson.quiz.length-1?'看闯关结果':'下一题';
+    $('next').hidden=false;
+    $('next').focus({preventScroll:true});
+    $('feedback').scrollIntoView({block:'center'});
+    return;
+  }
+  feedback.dataset.tone='error';
+  feedback.textContent='再试一次。看一看下面的提示。';
+  assisted=true;
+  revisit.add(question);
+  if(hintCount<question.hints.length) revealHint();
+  else feedback.textContent='再想一想。可以对照提示检查算式，也可以看完整解析。';
+  if(!question.options){input.select();input.focus();}
+});
+$('next').addEventListener('click',()=>{
+  current++;
+  if(current<lesson.quiz.length) {
+    $('hint').textContent='给我提示';
+    showQuestion();
+    $('practice-title').focus({preventScroll:true});$('practice').scrollIntoView({block:'start'});
+    return;
+  }
+  progress.textContent='闯关结束';
+  $('quiz').hidden=true;
+  $('done').hidden=false;
+  $('score').textContent='本轮共 '+lesson.quiz.length+' 题。独立一次答对 '+firstTry+' 题，提示或重试后答对 '+(correct-firstTry)+' 题，看解析后跳过 '+(lesson.quiz.length-correct)+' 题。';
+  $('reviewMissed').hidden=!revisit.size;
+  $('reviewMissed').textContent='再练这 '+revisit.size+' 道题';
+  if(lesson.quiz===fullQuiz) window.recordMathQuizProgress?.(correct, lesson.quiz.length);
+  $(revisit.size?'reviewMissed':'retry').focus();
+});
+$('reviewMissed').addEventListener('click',()=>startRound([...revisit]));
+$('retry').textContent='全部再练一次';
+$('retry').addEventListener('click',()=>startRound(fullQuiz));
+function startRound(items){
+  if(!items.length)return;
+  lesson.quiz=items;
+  firstTry=0;
+  revisit.clear();
+  current=0;
+  correct=0;
+  $('done').hidden=true;
+  $('quiz').hidden=false;
+  $('hint').textContent='给我提示';
+  showQuestion();
+  $('practice-title').focus();
+}
+showQuestion();
+$('ai-prompt').value='请当我的小学生数学陪学老师，陪我探索“'+lesson.title+'”。我可以随时追问，也可以发一道新题。每次只问一个小问题，等待我回答。先让我猜一猜，或先画图、列表表示题意，再带我验证。可以从“'+lesson.action+'”的直观模型开始，逐步问清“'+lesson.quiz[0].hints[0]+'”。如果我答错，先给一个小提示让我再试，必要时逐步增加提示。最后请让我用自己的话说出理由，再换个情境检验。';
+$('copy').addEventListener('click',async()=>{
+  try {
+    if(!navigator.clipboard) throw Error();
+    await navigator.clipboard.writeText($('ai-prompt').value);
+  } catch {
+    $('ai-prompt').focus();
+    $('ai-prompt').select();
+    let copied=false;try{copied=document.execCommand('copy');}catch{}
+    $('copy-status').textContent=copied ? '已复制。' : '已选中提示词。请按 Ctrl+C 或使用系统的复制命令。';
+    return;
+  }
+  $('copy-status').textContent='已复制。';
+});
+
+</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('.lesson-nav a')];
+ const sections=nav.map(a=>$(a.hash.slice(1)));
+ const mark=()=>{let n=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.35)n=i});nav.forEach((a,i)=>i===n?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))};
+ window.addEventListener('scroll',mark,{passive:true});mark();
+ const first=sections[0];
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+   let s=$(a.hash.slice(1));if(!s)return;
+   if(s!==first&&typeof pauseDemo==='function')pauseDemo();
+   s.setAttribute('tabindex','-1');s.focus({preventScroll:true})
+ }));
+})();
+
+(()=>{
+const root=document.getElementById('practice');
+const question=root.querySelector('#question,#quiz-question,#quiz-prompt');
+const p=document.createElement('details');
+p.className='scratch';
+p.innerHTML='<summary>画图打草稿</summary><canvas width="1110" height="600" aria-label="用手指或鼠标画线，也可以在纸上画"></canvas><div class="actions"><button type="button" class="secondary">撤回一笔</button><button type="button" class="secondary">清空</button><span>换题会清空</span></div>';
+question.after(p);
+const can=p.querySelector('canvas'),ctx=can.getContext('2d'),[undo,clear]=p.querySelectorAll('button');
+let lines=[],active=null;
+function refresh(){
+ ctx.clearRect(0,0,1110,600);
+ for(let line of lines){
+   ctx.beginPath();ctx.moveTo(...line[0]);
+   line.forEach(pt=>ctx.lineTo(...pt));ctx.stroke();
+ }
+ undo.disabled=clear.disabled=!lines.length;
+}
+function point(e){
+ const r=can.getBoundingClientRect();
+ return [(e.clientX-r.left)*1110/r.width,(e.clientY-r.top)*600/r.height];
+}
+ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='#185875';ctx.lineWidth=7;
+can.addEventListener('pointerdown',e=>{
+ if(active!==null||e.button!==0)return;
+ active=e.pointerId;can.setPointerCapture(active);
+ let pt=point(e);lines.push([pt,[pt[0]+0.1,pt[1]]]);refresh()
+});
+can.addEventListener('pointermove',e=>{
+ if(active!==e.pointerId)return;
+ const line=lines.at(-1),pt=point(e);ctx.beginPath();ctx.moveTo(...line.at(-1));ctx.lineTo(...pt);ctx.stroke();line.push(pt)
+});
+for(const ev of ['lostpointercapture','pointerup','pointercancel'])can.addEventListener(ev,e=>{if(active===e.pointerId)active=null});
+undo.onclick=()=>{active=null;lines.pop();refresh()};
+clear.onclick=()=>{active=null;lines=[];refresh()};
+function reset(){p.open=false;clear.onclick();p.hidden=question.hidden}
+new MutationObserver(reset).observe(question,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+reset()
+})();
+
+
+</script>
+<script data-math-course-bridge>
+(() => {
+  if (window.parent === window) return;
+  const id = "第3阶段_06_工程问题.html";
+  const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
+  const send = (action, details) => window.parent.postMessage({type:"math-thinking-course-v1",id,action,...details},targetOrigin);
+  window.recordMathQuizProgress = (correct,total) => send("complete",{correct,total});
+})();
+</script>
+<script>
+(()=>{
+const root=document.getElementById('extension');
+const get=id=>document.getElementById('xt-'+id);
+const choices=[...root.querySelectorAll('.xt-mode button')];
+let m=0,s=0,timer=null;
+function loop(n,f){return Array.from({length:n},(_,i)=>f(i)).join('')}
+function rack(n,w,c,l=()=> ''){return '<div class="xt-rack" style="--cols:'+w+'">'+loop(n,k=>'<span class="'+c(k)+'">'+l(k)+'</span>')+'</div>'}
+function scene(){
+let a=m?2:0,t=Math.max(0,s-a),u=Math.min(s,a);return ['一面墙有 12 格。甲每天刷 1 格，乙每天刷 2 格。'+(m?'甲先刷 2 天，接着乙也来帮忙。':'两人一起刷。')+'还要合作多久？',s<a?'甲刷 1 天':12-u-3*t<3?'一起刷完':'合作 1 天',m?6:4,rack(12,6,k=>k<u?'gold':m&&s===6&&k===11?'both':k<u+3*t?(k-u)%3?'blue':'green':''),m&&s===6?'最后一格两人合刷，甲刷三分之一，乙刷三分之二。':(m?'黄色是甲先刷的。':'')+'合作时，绿色是甲刷的，蓝色是乙刷的。还剩 '+Math.max(0,12-u-3*t)+' 格。',m?'先刷 2 格，剩 10 格。10÷3＝3 又 1/3 天。最后 1 格只需合做 1/3 天。':'每天共刷 3 格，12÷3＝4 天。']
+}
+function draw(){
+ const [prompt,act,end,view,caption,rule]=scene(),done=s===end;
+ get('question').textContent=prompt;
+ get('view').innerHTML=view;
+ get('caption').textContent=caption;
+ get('progress').textContent=s?'第 '+s+' / '+end+' 步':'共 '+end+' 步';
+ get('next').textContent=done?'再走一遍':act;
+ get('prev').disabled=!s;
+ get('play').textContent=timer!==null?'暂停':s&&!done?'继续演示':'看演示';
+ get('play').setAttribute('aria-pressed',String(timer!==null));
+ get('rule').hidden=!done;
+ get('rule').textContent=done?rule:'';
+ choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===m)));
+}
+function stop(){
+ if(timer!==null){clearInterval(timer);timer=null;draw()}
+}
+function takeStep(){
+ const end=scene()[2];
+ s=s>=end?0:s+1;
+ if(s===end&&timer!==null){clearInterval(timer);timer=null}
+ draw()
+}
+choices.forEach((b,i)=>b.onclick=()=>{stop();m=i;s=0;draw()});
+get('prev').onclick=()=>{stop();s=Math.max(0,s-1);draw()};
+get('next').onclick=()=>{stop();takeStep()};
+get('reset').onclick=()=>{stop();s=0;draw()};
+get('play').onclick=()=>{
+ if(timer!==null){stop();return}
+ if(typeof pauseDemo==='function')pauseDemo();
+ if(s===scene()[2])s=0;
+ timer=setInterval(takeStep,2050);
+ draw()
+};
+document.addEventListener('click',e=>{if(!root.contains(e.target)||e.target.closest('a'))stop()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('pagehide',stop);
+draw()
+})();
+
+</script>
+</body>
+</html>

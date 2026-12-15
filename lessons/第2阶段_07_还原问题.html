@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174333">
+<title>还原问题</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f8f2; --ink: #1e362c; --muted: #4d6657;
+  --green: #215b43; --forest: #174333; --line: #dce6da;
+  --mint: #edf5e9; --gold: #fff3d6;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.65; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #a35b17; outline-offset: 3px; }
+p, h1, h2, h3 { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.wrap { width: min(960px, calc(100% - 48px)); margin-inline: auto; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 124px; margin-top: 24px; padding: 20px clamp(16px, 4vw, 36px); border-radius: 24px; background: var(--forest); color: white; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; }
+.hero-mark { color: #f4d995; font-size: clamp(2.25rem, 6vw, 4.25rem); line-height: 1; }
+.lesson-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.lesson-nav a { display: grid; place-items: center; min-height: 44px; padding: 5px 11px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 750; }
+.lesson-nav a:hover { background: var(--mint); color: var(--forest); }
+.step { margin-bottom: 18px; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: white; scroll-margin-top: 14px; }
+.step-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 12px; }
+.step-number { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--mint); color: var(--green); font-weight: 800; }
+h2 { font-size: clamp(1.18rem, 4vw, 1.62rem); line-height: 1.3; }
+h3 { font-size: 1.04rem; }
+.stack { display: grid; gap: 12px; }
+.question, .rule, .answer-detail { padding: 10px 13px; border-radius: 11px; background: var(--gold); }
+.board { padding: clamp(10px, 2.5vw, 18px); border: 1px solid #d9e8d7; border-radius: 16px; background: var(--mint); }
+.route { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(3px, 1.6vw, 12px); margin-block: 9px; }
+.station { align-self: stretch; display: grid; align-content: center; gap: 3px; min-width: 0; padding: 8px 3px; border: 1px solid #b7cdba; border-radius: 10px; background: white; text-align: center; font-size: .85rem; }
+.station strong { display: block; color: var(--forest); font-size: clamp(1rem, 4vw, 1.32rem); }
+.station.current { outline: 2px solid #9b6526; outline-offset: -2px; background: var(--gold); }
+.connector { min-width: 22px; color: var(--green); text-align: center; line-height: 1.2; font-weight: 750; }
+.connector small { display: block; font-size: .82rem; }
+.connector span { font-size: 1.15rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.primary, .secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 7px 13px; border: 1px solid transparent; border-radius: 11px; font-weight: 750; text-decoration: none; }
+.primary { background: var(--green); color: white; }
+.primary:hover { background: var(--forest); }
+.secondary { background: white; border-color: #b9caba; }
+.secondary:hover { background: var(--mint); }
+button:disabled { cursor: default; opacity: .55; }
+.board > .actions { margin-top: 10px; }
+.caption, .progress { color: var(--muted); font-size: .93rem; }
+.progress { margin-left: auto; font-weight: 750; }
+.model { display: grid; gap: 7px; }
+.model-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-width: 530px; }
+.part { display: grid; place-items: center; min-height: 50px; padding: 5px; border: 1px solid #8ea995; border-radius: 8px; background: white; text-align: center; }
+.part.used { border-style: dashed; color: var(--muted); }
+.part.left { background: var(--gold); }
+.part small { display: block; font-weight: 750; }
+.method-steps, .hints, .solution-list { margin: 0; padding-inline-start: 1.5em; }
+.method-steps li + li, .hints li + li, .solution-list li + li { margin-top: 5px; }
+.practice-form label { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.practice-form input[type="text"] { width: 84px; min-height: 44px; padding: 6px 9px; border: 1px solid #91a89a; border-radius: 10px; }
+.choice-list { display: grid; gap: 4px; margin: 0; padding: 0; border: 0; }
+.choice-list label { min-height: 44px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.feedback:empty { display: none; }
+.feedback[data-tone="success"] { color: var(--green); font-weight: 750; }
+.feedback[data-tone="error"] { color: #963d24; }
+.hint-box { padding: 10px 13px; border-radius: 11px; background: var(--mint); }
+.answer-detail h3, .answer-detail .solution-list { margin-bottom: 6px; }
+@media (max-width: 560px) {
+  .wrap { width: calc(100% - 24px); }
+  .hero { min-height: 94px; margin-top: 12px; border-radius: 16px; }
+  .step { padding: 13px; border-radius: 15px; }
+  .lesson-nav { gap: 0; margin: 5px 0; }
+  .lesson-nav a { padding-inline: 7px; font-size: .84rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+#ai-followup summary { min-height: 44px; padding: 8px 0; color: var(--green); font-weight: 750; cursor: pointer; }
+#ai-prompt { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 8px; font: inherit; color: inherit; resize: vertical; }
+
+[hidden]{display:none!important}
+body :is(button,.step-intro,.board-caption,.stat,.rule,.range-label,.lesson-nav a,.feedback,.method-steps,summary,.explanation,.question-meta,.transfer,.formula){font-size:1rem}
+button,summary,input[type=range],.lesson-nav a{min-height:44px}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #176290;outline-offset:3px}
+.step,.lab,.board,.actions,.stat,fieldset,form{min-width:0}
+.step{overflow-wrap:anywhere}
+button,input,textarea{max-width:100%}
+@media(max-width:520px){
+ body .lesson-nav{display:flex;flex-wrap:wrap;gap:2px 6px;justify-content:center}
+ body .lesson-nav a{padding:5px 6px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{min-height:92px;padding-block:16px;margin-top:14px}
+body .lesson-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+body .lesson-nav a{justify-content:center;font-size:16px;padding:6px 2px;line-height:1.25;text-align:center;white-space:normal;color:#285945}
+.lesson-nav a[aria-current=step]{background:#dfeee3;color:#174333}
+body .step{scroll-margin-top:8px}
+body .step h2{line-height:1.35}
+.toSummary,.guideNext,#presets button{display:inline-flex;align-items:center;justify-content:center;font:inherit;line-height:1.35;min-height:44px;font-weight:650;color:#215b43;text-decoration:none;background:white;border:1px solid #afc8b6;border-radius:10px;padding:8px 13px;cursor:pointer}
+#presets button:hover{border-color:#215b43;box-shadow:0 1px 3px #215b4326}
+#presets button[aria-pressed=true],.toSummary,.guideNext{background:#215b43;color:white;border-color:#215b43;opacity:1}
+.toSummary,.guideNext{margin-top:12px;align-self:start;justify-self:start}
+#presets{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
+#presets button{min-width:52px;flex:1;padding:7px}
+#experiment .settings:has(#presets) .settings-grid{grid-template-columns:1fr;padding:0;background:none}
+#experiment .settings:has(#presets) input{display:none}
+#experiment .settings:has(#presets) output{display:none}
+#experiment .range-label{margin-bottom:6px;font-weight:650}
+#experiment .actions:has(#advance){display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:7px}
+#experiment #advance{font-size:17px;min-height:48px}
+#visual svg{max-height:280px}
+#visual .visual-row strong{font-weight:650}
+#visual.interact{cursor:pointer;border-radius:9px}
+#visual.interact:focus-visible{outline:3px solid #176290}
+#visual.interact:hover{box-shadow:0 0 0 2px #b9d6ba}
+#practice .question{line-height:1.65}
+#practice .answer-row{align-items:center}
+#practice #answerUnit{font-weight:700}
+#practice .quiz-scene#category{background:none;padding:0;margin:4px 0;color:#496959}
+#practice .question-controls{margin-top:6px}
+#practice #feedback,#practice #quiz-feedback{overflow-wrap:anywhere}
+#practice .hint-steps{line-height:1.65}
+#practice .choiceBox{display:flex;flex-wrap:wrap;gap:8px}
+#practice .choiceBox button{flex:1;min-width:64px}
+#practice .choiceBox button[aria-pressed=true]{background:#215b43;color:white}
+#practice .choiceBox button[aria-pressed=true]:disabled{opacity:1}
+@media(max-width:620px){
+body .hero{min-height:66px;padding:12px 14px;border-radius:14px;margin-top:10px}
+body .hero h1{font-size:clamp(22px,6vw,28px);max-width:100%}
+body .lesson-nav{gap:2px;margin:5px 0}
+body .lesson-nav a{font-size:16px;padding-inline:0}
+body .step{padding:13px}
+body .step h2{font-size:20px}
+#experiment .actions:has(#advance){grid-template-columns:1fr 1fr 1fr;gap:6px}
+#experiment #advance{grid-column:1/-1}
+#experiment .lab{gap:8px}
+#experiment .board-head{line-height:1.35}
+#stepMeter{font-size:15px}
+#practice .answer-row #submit{flex:1}
+#practice #answer[type=text]{max-width:86px}
+#practice .answer-row{gap:6px}
+}
+
+
+#experiment>.toSummary:not(.ready):not([hidden]){color:#215b43;background:white;border-color:#a9c6b4}
+#experiment:has(>.toSummary.ready) #advance{background:#fff;color:#215b43;border-color:#a9c6b4}
+#experiment .settings[open] #presets button{flex:1 1 100px}
+#experiment .settings[open] #presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#experiment .settings[open] #presets button{padding:7px 3px}
+#practice .question-controls button,#practice #hint,#practice #quiz-hint{min-height:46px}
+.lab button:not(:disabled):active{box-shadow:inset 0 0 0 2px #eead43}
+#practice .scratch{margin:6px 0;max-width:600px;border-block:1px solid #deebe1}
+.scratch summary{padding:8px 0;cursor:pointer;min-height:44px;font-size:16px;color:#215b43;font-weight:650}
+.scratch canvas{display:block;width:100%;aspect-ratio:1.85;height:auto;touch-action:none;cursor:crosshair;border:1px solid #9fb8ac;border-radius:10px;background:radial-gradient(circle,#d8e1dc 1px,transparent 1.5px) 0 0/18px 18px,#fff}
+.scratch .actions{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
+.scratch .actions button{min-height:44px;padding:6px 10px}
+.scratch .actions span{font-size:16px;color:#496559}
+
+
+body .lesson-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+body .lesson-nav a{white-space:normal;text-align:center;line-height:1.3;min-width:0;padding-inline:2px}
+body .lesson-nav a[aria-current=step]{background:#dceee2}
+.xt-lead{margin:4px 0 12px;font-size:17px;line-height:1.6}
+.xt-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}
+.xt-table th,.xt-table td,.xt-table th:last-child,.xt-table td:last-child{white-space:normal;vertical-align:middle;line-height:1.5;text-align:center;overflow-wrap:anywhere;font-size:16px;padding:9px 6px;border-bottom:1px solid #dce6da}
+.xt-table th{background:#eaf3e9;color:#214935}
+.xt-table tbody tr:nth-child(even){background:#f7f9f5}
+.xt-table td:last-child{color:#215b43;font-weight:700}
+.xt-table tr.gold td{background:#ffefc7}
+#rules .formula{margin:12px 0 2px;font-size:16px}
+.xt-mode,.xt-params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0;padding:4px;background:#f0f4ef;border-radius:13px}
+.xt-params{grid-template-columns:repeat(4,minmax(0,1fr))}
+.xt-params button,.xt-mode button{font:inherit;cursor:pointer;font-size:16px;line-height:1.36;font-weight:650;color:#215b43;border-radius:10px;min-height:44px;background:#fff;border:1px solid #bdd3c3;padding:6px 4px}
+.xt-mode button[aria-pressed=true],.xt-params button[aria-pressed=true]{color:white;background:#215b43;border-color:#215b43}
+.xt-params button:hover,.xt-mode button:hover{box-shadow:inset 0 0 0 2px #96c9ad}
+.xt-params-title{font-size:16px;font-weight:650;color:#345c48;margin:0 0 5px}
+#extension .board{margin:12px 0;background:#f4f9f3;min-width:0}
+#extension .xt-question{margin:0 0 8px;font-weight:650;font-size:17px}
+#xt-view{max-width:540px;margin:10px auto}
+#xt-view svg{width:100%;height:auto;display:block;max-width:370px;margin:auto}
+#xt-view .xt-table td{background:white}
+#xt-view .xt-table tr.gold td{background:#ffe7ac}
+#xt-caption{margin:6px 0 0;min-height:1.6em;line-height:1.55;font-size:16px}
+#extension .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#extension button{font-size:16px;min-height:44px;cursor:pointer}
+#extension .actions button:disabled{opacity:.55;cursor:default}
+#xt-rule{display:block;margin:12px 0 0;line-height:1.6;background:#fff3d6;font-size:16px;padding:12px;border-radius:10px}
+#xt-rule[hidden]{display:none}
+.xt-progress{margin-left:auto;color:#3c604b;font-variant-numeric:tabular-nums}
+.xt-rack{display:grid;grid-template-columns:repeat(var(--cols),1fr);max-width:min(100%,calc(var(--cols)*52px));margin:6px auto;gap:3px}
+.xt-rack span{background:white;display:grid;place-items:center;box-sizing:border-box;border-radius:5px;border:1px solid #b6ccbb;min-height:30px;min-width:0;line-height:1.3;text-align:center;font-weight:650;padding-block:4px}
+.xt-rack span.green{background:#9dd2b1;border-color:#518e68}
+.xt-rack span.blue{background:#afd9ed;border-color:#5188a4}
+.xt-rack span.gold{background:#ffdc88;border-color:#b4872d}
+.xt-rack span.edge{border:2px dashed #995024}
+.xt-rack span.gone{visibility:hidden}
+.xt-bars{display:grid;grid-template-columns:4em 1fr 2em;align-items:center;gap:5px;min-height:36px}
+.xt-bars span{background:#e1e9e2;border-radius:5px;overflow:hidden}
+.xt-bars i{display:block;height:22px;background:#74b891;border-radius:4px}
+.xt-bars:nth-child(2n) i{background:#8cbfd3}
+.xt-pile{display:flex;align-items:center;gap:6px;margin:12px 0;flex-wrap:nowrap}
+.xt-pile i{width:22px;min-width:0;aspect-ratio:1;border-radius:50%;background:#97cba9;border:1px solid #50795f}
+.xt-pile:nth-child(even) i{background:#afd9ed}
+.xt-eq{font-size:clamp(18px,4vw,25px);text-align:center;font-weight:750;padding:14px 4px;color:#215b43}
+.xt-group{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0;justify-content:center}
+.xt-group b{border:1px solid #719e84;background:#d4eddb;padding:3px 5px;border-radius:7px;color:#215b43}
+.xt-square .xt-rack{gap:1px}
+.xt-square .xt-rack span{aspect-ratio:1;border-radius:0;min-height:0;padding:0}
+.xt-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:#215b43;border:1px solid #b8cdbd;border-radius:11px;padding:8px 12px;margin-top:12px}
+.xt-link:hover{background:#eaf3e9}
+#method-summary .xt-method,#method .xt-method{margin:10px 0 0;color:#345743;font-size:16px}
+@media(max-width:620px){
+ body .lesson-nav a{font-size:16px;line-height:1.3;padding:6px 0}
+ body .lesson-nav{gap:2px}
+ .xt-table td,.xt-table th,.xt-table th:last-child,.xt-table td:last-child{padding:8px 3px}
+ .xt-params.long{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #extension .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #extension .actions button{padding:7px 3px}
+ #extension .actions .xt-progress{margin:0;text-align:center}
+ #xt-next{grid-column:1/-1}
+}
+@media(max-width:400px){body .lesson-nav a{word-break:keep-all;overflow-wrap:anywhere}body .lesson-nav a span{display:block}body .lesson-nav a{flex-direction:column}}
+
+
+.xt-rack span.both{background:linear-gradient(90deg,#9dd2b1 33.33%,#afd9ed 33.33%)}
+
+#xt-view.fixed-size .xt-rack{max-width:calc(var(--cols)*6.25%);gap:0}
+#xt-view.fixed-size{display:grid;align-items:center;min-height:clamp(76px,19vw,142px)}
+#xt-view.fixed-size .xt-rack{width:100%}
+
+.station{grid-template-columns:minmax(0,1fr)}.stickers{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:100px;gap:1px;margin:auto}.stickers i{background:#276646;aspect-ratio:1;clip-path:polygon(50% 0,64% 31%,100% 37%,75% 62%,82% 99%,50% 81%,18% 99%,25% 62%,0 37%,36% 31%)}.stickers i:nth-child(n+9){background:#b14e26}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero"><h1>还原问题</h1><span class="hero-mark" aria-hidden="true">↶</span></header>
+  <nav class="lesson-nav" aria-label="学习步骤"><a href="#undo"><span>动手</span><span>探索</span></a><a href="#rules"><span>发现</span><span>规律</span></a><a href="#half"><span>拓展</span><span>应用</span></a><a href="#method-summary"><span>方法</span><span>小结</span></a><a href="#practice"><span>闯关</span><span>练习</span></a></nav>
+
+  <section class="step stack" id="undo" aria-labelledby="undo-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">1</span><h2 id="undo-title">倒着找回原数</h2></div>
+    <p class="question">用贴纸试一试。先送出 4 张，再拿到和手里剩下的一样多的贴纸，让张数变成 2 倍。</p>
+    <div class="board">
+      <h3 id="route-heading">知道原来有 12 张，顺着看</h3>
+      <div class="route" aria-label="贴纸变化路线">
+        <div class="station" id="start-station">原来<strong id="start-count">12 张</strong></div>
+        <span class="connector"><small id="first-operation">− 4</small><span id="first-arrow" aria-hidden="true">→</span></span>
+        <div class="station" id="middle-station">送出后<strong id="middle-count">？</strong></div>
+        <span class="connector"><small id="last-operation">× 2</small><span id="last-arrow" aria-hidden="true">→</span></span>
+        <div class="station" id="end-station">最后<strong id="end-count">？</strong></div>
+      </div>
+      <p class="caption" id="route-note" role="status"></p>
+      <div class="actions">
+        <button class="primary" type="button" id="route-next"></button>
+        <button class="secondary" type="button" id="route-reset">从头演示</button>
+      </div>
+    </div>
+    <div class="rule stack" id="route-reflection" hidden>
+      <p><strong>说给自己听</strong>　倒推时为什么先除以 2？除出来的 8 张是哪个时候的张数？</p>
+      <details><summary>看看理由</summary><p>16 张是最后翻倍得到的，里面有两个一样多的 8 张。除以 2 回到送出后、翻倍前的 8 张。再把送出的 4 张加回来，才得到原来的 12 张。</p></details>
+    </div>
+  <a class="xt-link" href="#rules">发现规律 ↓</a></section>
+
+  <section id="rules" class="step" aria-labelledby="rules-title"><div class="step-head"><span class="step-number" aria-hidden="true">2</span><h2 id="rules-title">发现规律</h2></div><p class="xt-lead">从 16 张倒着走，先撤销哪一步？</p><table class="xt-table" aria-label="对照几种情况"><thead><tr><th>顺着做</th><th>倒着做</th><th>回到哪里</th></tr></thead><tbody><tr><td>最后乘 2</td><td>16÷2＝8</td><td>送出后</td></tr><tr><td>最先减 4</td><td>8＋4＝12</td><td>送出前</td></tr></tbody></table><p class="formula">最后发生的事最先撤销。倒推结束后，再顺着题目算一次。</p><a class="xt-link" href="#half">试试送出一半 ↓</a></section><section class="step stack" id="half" aria-labelledby="half-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">3</span><h2 id="half-title">拓展：送出一半多 2 张，怎么还原？</h2></div>
+    <p class="question">换一种送法。小宁送出自己贴纸的一半，又送出 2 张，最后剩 5 张。原来有几张？</p>
+    <div class="board model">
+      <h3>把原来的贴纸分成同样多的两份</h3>
+      <div class="model-row" aria-label="原来的两份贴纸">
+        <div class="part used"><span>先送出的一半</span><small id="other-half">？张</small></div>
+        <div class="part left"><span>另一半</span><small id="remaining-half">送出 2 张后剩 5 张</small></div>
+      </div>
+      <p class="caption" id="half-note" role="status"></p>
+      <div class="actions">
+        <button class="primary" type="button" id="half-next"></button>
+        <button class="secondary" type="button" id="half-reset">重新摆图</button>
+      </div>
+    </div>
+    <div class="rule stack" id="half-reflection" hidden>
+      <p><strong>想一想</strong>　如果只送出一半，最后也剩 5 张，原来有多少张？</p>
+      <details><summary>核对思路</summary><p>这次没有再送出 2 张，5 张就是完整的一半。两份都是 5 张，原来有 5 × 2 ＝ 10（张）。</p></details>
+    </div>
+  <a class="toSummary" href="#method-summary">回顾方法 →</a></section>
+
+  <section class="step stack" id="method-summary" aria-labelledby="summary-title">
+    <h2 id="summary-title">方法小结</h2>
+    <h3>倒推法</h3>
+    <ol class="method-steps">
+      <li>按题意理清变化的先后，找出最后已知的量。</li>
+      <li>从结果出发，先撤销最后一步。加与减互相还原，乘与除互相还原。每次都想清楚回到了哪一刻。</li>
+      <li>求出原来的量后，按原顺序走一遍，检查能不能得到题目给出的结果。</li>
+    </ol>
+    <div class="actions"><a class="primary" href="#practice">去独立闯关 →</a></div>
+  </section>
+
+  <section class="step stack" id="practice" aria-labelledby="practice-title">
+    <div class="step-head">
+      <span class="step-number" aria-hidden="true">4</span><h2 id="practice-title">独立闯关</h2><span class="progress" id="progress"></span>
+    </div>
+    <div id="quiz" class="stack">
+      <h3 class="question" id="quiz-prompt" tabindex="-1" aria-describedby="progress"></h3>
+      <form class="practice-form actions" id="quiz-form" novalidate>
+        <label id="number-label" for="quiz-answer">原来是 <input id="quiz-answer" type="text" inputmode="numeric" autocomplete="off"><span id="answer-unit"></span></label>
+        <fieldset class="choice-list" id="quiz-choices" aria-labelledby="quiz-prompt" hidden>
+          <label><input type="radio" name="possible" value="unique">能，原来有 18 颗</label>
+          <label><input type="radio" name="possible" value="unknown">不能，卖掉的颗数没告诉我们</label>
+        </fieldset>
+        <button type="submit" class="primary" id="quiz-check">检查答案</button>
+      </form>
+      <p class="feedback" id="quiz-feedback" role="status"></p>
+      <div class="actions">
+        <button class="secondary" type="button" id="quiz-hint" aria-controls="quiz-hints"></button>
+        <button class="secondary" type="button" id="quiz-reveal" aria-controls="quiz-solution" hidden>看完整解答</button>
+        <button class="primary" type="button" id="quiz-next" hidden></button>
+      </div>
+      <div class="hint-box" id="quiz-hints" hidden><ol class="hints" id="hint-list"></ol></div>
+      <p id="hint-announcement" class="visually-hidden" role="status"></p>
+      <div id="quiz-solution" class="answer-detail" tabindex="-1" hidden>
+        <h3>完整解答</h3><ol class="solution-list" id="solution-steps"></ol><p id="solution-check"></p>
+      </div>
+    </div>
+    <div id="finish" class="stack" hidden>
+      <h3 id="finish-title" tabindex="-1">闯关完成</h3>
+      <p id="finish-note"></p>
+      <p>给自己讲一遍：知道最后的结果，为什么要先撤销最后一步？</p>
+      <div class="actions"><a class="primary" href="#method-summary">回看方法</a><button class="secondary" type="button" id="quiz-restart">重新闯关</button></div>
+    </div>
+  </section>
+  <section class="step" id="ai-followup" aria-labelledby="ai-followup-title">
+    <details>
+      <summary id="ai-followup-title">发给 AI，自由追问</summary>
+      <p>复制提示词，粘贴到你常用的 AI 对话里。你也可以接着发一道自己卡住的题。</p>
+      <textarea id="ai-prompt" aria-label="AI 追问提示词" rows="8" readonly>请当我的小学四年级数学老师，用箭头图陪我学还原问题。每次只讲一小步、问一个问题，然后等我回答。
+
+先出题：先送出 4 张贴纸，再拿到和剩下一样多的贴纸，最后有 16 张。问我最后发生了什么，再让我用箭头图说出为什么先除以 2、再加回 4 张。算出原来的张数后，让我按原顺序验算。接着换成「送出一半后又送出 2 张，最后剩 5 张」，让我用两段一样长的线画出原来的两份，判断什么时候才找回完整的一半。
+
+我卡住时，先提示我看最后一个动作。我说「看完整解法」时，再完整讲解当前这道题。我也可以发一道自己的题。现在请只出第一道题和第一个问题。</textarea>
+      <div class="actions">
+        <button class="secondary" id="copy-ai-prompt" type="button" hidden>复制提示词</button>
+        <span id="ai-copy-status" role="status"></span>
+      </div>
+    </details>
+  </section>
+  
+  </main>
+<script>
+"use strict";
+const byId = (id) => document.getElementById(id);
+
+const routeStages = [
+  { heading: "知道原来有 12 张，顺着看", counts: ["12 张", "？", "？"], active: 0, note: "从原来的 12 张出发。先想一想，送出 4 张后还剩几张？", action: "送出 4 张" },
+  { heading: "知道原来有 12 张，顺着看", counts: ["12 张", "8 张", "？"], active: 1, note: "12 − 4 ＝ 8（张）。送出后剩 8 张，下一步以这 8 张为准。", action: "把剩下的张数翻倍" },
+  { heading: "知道原来有 12 张，顺着看", counts: ["12 张", "8 张", "16 张"], active: 2, note: "8 × 2 ＝ 16（张）。最后的 16 张是由送出后剩下的 8 张翻倍得到的。", action: "遮住原数，从 16 张倒推" },
+  { heading: "只知道最后有 16 张，倒着找", counts: ["？", "？", "16 张"], active: 2, note: "现在只知道最后有 16 张。先想想：哪一步直接得到 16 张？", action: "撤销最后一次翻倍" },
+  { heading: "只知道最后有 16 张，倒着找", counts: ["？", "8 张", "16 张"], active: 1, note: "16 ÷ 2 ＝ 8（张）。找回的是刚送完贴纸时的张数。要找原数，还得撤销送出 4 张。", action: "加回送出的 4 张" },
+  { heading: "只知道最后有 16 张，倒着找", counts: ["12 张", "8 张", "16 张"], active: 0, note: "8 ＋ 4 ＝ 12（张）。原来有 12 张。顺着验算：12 − 4 ＝ 8，8 × 2 ＝ 16。", action: "再做一次倒推" }
+];
+const stations = [byId("start-station"), byId("middle-station"), byId("end-station")];
+const counts = [byId("start-count"), byId("middle-count"), byId("end-count")];
+let routeIndex = 0;
+
+function renderRoute() {
+  const stage = routeStages[routeIndex];
+  const reverse = routeIndex >= 3;
+  byId("route-heading").textContent = stage.heading;
+  counts.forEach((count, index) => {
+    count.textContent = stage.counts[index];
+    let set=stations[index].querySelector('.stickers');
+    if(!set){set=document.createElement('div');set.className='stickers';set.setAttribute('aria-hidden','true');stations[index].append(set)}
+    set.innerHTML='<i></i>'.repeat(parseInt(stage.counts[index],10)||0);
+    stations[index].classList.toggle("current", index === stage.active);
+  });
+  byId("first-operation").textContent = reverse ? "＋ 4" : "− 4";
+  byId("last-operation").textContent = reverse ? "÷ 2" : "× 2";
+  byId("first-arrow").textContent = reverse ? "←" : "→";
+  byId("last-arrow").textContent = reverse ? "←" : "→";
+  byId("route-note").textContent = stage.note;
+  byId("route-next").textContent = stage.action;
+  byId("route-reflection").hidden = routeIndex !== routeStages.length - 1;
+}
+byId("route-next").addEventListener("click", () => {
+  routeIndex = routeIndex === routeStages.length - 1 ? 3 : routeIndex + 1;
+  renderRoute();
+});
+byId("route-reset").addEventListener("click", () => {
+  routeIndex = 0;
+  renderRoute();
+});
+
+const halfStages = [
+  { sent: "？张", left: "送出 2 张后剩 5 张", note: "最后的 5 张是另一半再送出 2 张之后剩下的。怎么找回完整的这一半？", action: "加回最后送出的 2 张" },
+  { sent: "？张", left: "完整的一半是 7 张", note: "5 ＋ 2 ＝ 7（张）。这才是完整的一半。想一想，已经送出的那一半有多少张？", action: "找回同样多的另一半" },
+  { sent: "7 张", left: "7 张", note: "7 × 2 ＝ 14（张）。原来有 14 张。顺着验算：送出一半后剩 7 张，再送出 2 张，正好剩 5 张。", action: "再看一次还原过程" }
+];
+let halfIndex = 0;
+
+function renderHalf() {
+  const stage = halfStages[halfIndex];
+  byId("other-half").textContent = stage.sent;
+  byId("remaining-half").textContent = stage.left;
+  byId("half-note").textContent = stage.note;
+  byId("half-next").textContent = stage.action;
+  byId("half-reflection").hidden = halfIndex !== halfStages.length - 1;
+}
+byId("half-next").addEventListener("click", () => {
+  halfIndex = (halfIndex + 1) % halfStages.length;
+  renderHalf();
+});
+byId("half-reset").addEventListener("click", () => {
+  halfIndex = 0;
+  renderHalf();
+});
+
+const questions = [
+  {
+    prompt: "书架上新放了 9 本书，现在有 26 本。放书之前有多少本？", unit: "本", answer: 17,
+    hints: ["题目知道的是放书以后的本数，要求的是放书以前的本数。", "新放的 9 本包含在现在的 26 本里。想想怎样把这 9 本从总数里去掉。", "用 26 − 9 求放书前的本数。"],
+    steps: ["现在的 26 本等于原来的本数加上新放的 9 本。", "撤销放书这一步：26 − 9 ＝ 17（本）。原来有 17 本。"],
+    check: "顺着验算：17 ＋ 9 ＝ 26（本）。"
+  },
+  {
+    prompt: "数字机器先把一个数除以 3，再加 4，最后乘 2，屏幕显示 20。最初输入的数是多少？", unit: "", answer: 18,
+    hints: ["按题意画三支箭头，依次写「÷ 3」「＋ 4」「× 2」，把 20 放在最后。", "最后一次是乘 2，用 20 ÷ 2 回到乘法以前，得到 10。", "10 是加 4 后的数。先用 10 − 4，再想怎样撤销最开始的「÷ 3」。"],
+    steps: ["撤销乘 2：20 ÷ 2 ＝ 10，回到加 4 后。", "撤销加 4：10 − 4 ＝ 6，回到除以 3 后。", "撤销除以 3：6 × 3 ＝ 18。最初输入的是 18。"],
+    check: "顺着验算：18 ÷ 3 ＝ 6，6 ＋ 4 ＝ 10，10 × 2 ＝ 20。"
+  },
+  {
+    prompt: "鱼缸里原来有一些鱼。先移走一半，后来又放进 3 条，现在有 11 条。原来有多少条鱼？", unit: "条", answer: 16,
+    hints: ["把原来的鱼想成一样多的两份。移走一半后，只剩其中一份。", "现在的 11 条里包含后来放进的 3 条。撤销放鱼这一步，就会回到原来的一半。", "11 − 3 ＝ 8（条）是一半。用 8 × 2 找回两份。"],
+    steps: ["先撤销最后放鱼这一步：11 − 3 ＝ 8（条）。", "8 条是移走一半之后剩下的鱼，也是原来的一半。", "原来有两份同样多的鱼：8 × 2 ＝ 16（条）。"],
+    check: "顺着验算：16 ÷ 2 ＝ 8，8 ＋ 3 ＝ 11（条）。"
+  },
+  {
+    prompt: "水果店上午卖掉一些橙子，下午又进货 6 颗，关店时有 18 颗。只凭这些条件，能确定早上有多少颗吗？", choices: true, answer: "unknown",
+    hints: ["从关店时的 18 颗出发，先撤销下午进货。", "18 − 6 ＝ 12（颗）。这是上午卖完之后剩下的橙子。", "要知道早上有多少，还得把上午卖掉的加回去。题目给了卖掉的颗数吗？"],
+    steps: ["撤销下午进货：18 − 6 ＝ 12（颗）。", "早上的颗数等于 12 加上上午卖出的颗数。卖出的颗数未知，早上的颗数无法唯一确定。"],
+    check: "试两种情况：早上有 15 颗、卖出 3 颗，或早上有 19 颗、卖出 7 颗，剩下的都是 12 颗。下午各进货 6 颗，关店时都会有 18 颗。"
+  },
+  {prompt:"小雨先用掉一半的彩纸，再送出4张，最后剩下6张。最初有多少张？",unit:"张",answer:20,hints:["从最后剩下的6张往回想。","先把送出的4张放回来。","放回来后正好是原来的一半，原来有几份这样多的纸？"],steps:["送出之前有6＋4＝10（张）。","这10张是原来的一半，原有10×2＝20（张）。"],check:"顺着验算，20÷2－4＝6（张）。"}
+];
+
+const form = byId("quiz-form");
+const answerInput = byId("quiz-answer");
+const choices = byId("quiz-choices");
+const checkButton = byId("quiz-check");
+const hintButton = byId("quiz-hint");
+const revealButton = byId("quiz-reveal");
+const nextButton = byId("quiz-next");
+const prompt = byId("quiz-prompt");
+const feedback = byId("quiz-feedback");
+const solution = byId("quiz-solution");
+let questionIndex = 0;
+let hintIndex = 0;
+let correctCount = 0;
+
+function setFeedback(message, tone) {
+  feedback.textContent = message;
+  feedback.dataset.tone = tone;
+}
+
+function renderQuestion() {
+  const question = questions[questionIndex];
+  const usesChoices = Boolean(question.choices);
+  form.reset();
+  hintIndex = 0;
+  byId("progress").textContent = "第 " + (questionIndex + 1) + " / " + questions.length + " 题";
+  prompt.textContent = question.prompt;
+  byId("answer-unit").textContent = question.unit || "";
+  byId("number-label").hidden = usesChoices;
+  answerInput.disabled = usesChoices;
+  choices.hidden = !usesChoices;
+  choices.disabled = !usesChoices;
+  setFeedback("", "");
+  byId("hint-list").replaceChildren();
+  byId("hint-announcement").textContent = "";
+  byId("quiz-hints").hidden = true;
+  solution.hidden = true;
+  checkButton.hidden = false;
+  hintButton.hidden = false;
+  hintButton.textContent = "看第 1 步提示";
+  revealButton.hidden = true;
+  nextButton.hidden = true;
+  nextButton.textContent = questionIndex === questions.length - 1 ? "完成闯关" : "下一题 →";
+}
+
+function showSolution() {
+  const question = questions[questionIndex];
+  const steps = question.steps.map((step) => {
+    const item = document.createElement("li");
+    item.textContent = step;
+    return item;
+  });
+  byId("solution-steps").replaceChildren(...steps);
+  byId("solution-check").textContent = question.check;
+  solution.hidden = false;
+  checkButton.hidden = true;
+  hintButton.hidden = true;
+  revealButton.hidden = true;
+  answerInput.disabled = true;
+  choices.disabled = true;
+  nextButton.hidden = false;
+  solution.focus();
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (checkButton.hidden) return;
+
+  const question = questions[questionIndex];
+  const response = question.choices ? new FormData(form).get("possible") : answerInput.value.trim();
+  if (!response || (!question.choices && !/^[0-9０-９]{1,6}$/.test(response))) {
+    setFeedback(question.choices ? "先选一个判断。" : "请输入一个非负整数。", "error");
+    return;
+  }
+  const answer = question.choices ? response : Number(response.normalize("NFKC"));
+  if (answer === question.answer) {
+    correctCount += 1;
+    setFeedback("答对了！看看每一步回到了哪里。", "success");
+    showSolution();
+  } else {
+    if(!hintIndex) hintButton.click();
+    setFeedback("再想一想：你现在要找回哪个时候的量？可以接着看提示。", "error");
+  }
+});
+
+hintButton.addEventListener("click", () => {
+  const hint = questions[questionIndex].hints[hintIndex];
+  const item = document.createElement("li");
+  item.textContent = hint;
+  byId("hint-list").append(item);
+  byId("quiz-hints").hidden = false;
+  byId("hint-announcement").textContent = hint;
+  hintIndex += 1;
+  if (hintIndex === questions[questionIndex].hints.length) {
+    revealButton.hidden = false;
+    hintButton.hidden = true;
+    revealButton.focus();
+  } else {
+    hintButton.textContent = "看第 " + (hintIndex + 1) + " 步提示";
+  }
+});
+
+revealButton.addEventListener("click", () => {
+  setFeedback("", "");
+  showSolution();
+});
+
+nextButton.addEventListener("click", () => {
+  if (questionIndex < questions.length - 1) {
+    questionIndex += 1;
+    renderQuestion();
+    prompt.focus();
+    return;
+  }
+  byId("quiz").hidden = true;
+  byId("finish").hidden = false;
+  byId("progress").textContent = "";
+  byId("finish-note").textContent = "你完成了 " + questions.length + " 道题，其中 " + correctCount + " 道是在查看完整解答前答对的。";
+  window.recordMathQuizProgress?.(correctCount, questions.length);
+  byId("finish-title").focus();
+});
+
+byId("quiz-restart").addEventListener("click", () => {
+  questionIndex = 0;
+  correctCount = 0;
+  byId("finish").hidden = true;
+  byId("quiz").hidden = false;
+  renderQuestion();
+  prompt.focus();
+});
+
+renderRoute();
+renderHalf();
+renderQuestion();
+
+{
+  const prompt = document.getElementById("ai-prompt");
+  const copyButton = document.getElementById("copy-ai-prompt");
+  const status = document.getElementById("ai-copy-status");
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(prompt.value);
+      status.textContent = "已复制，可以粘贴到 AI 对话里。";
+    } catch {
+      prompt.focus();
+      prompt.select();
+      status.textContent = "提示词已选中，请用键盘或长按复制。";
+    }
+  });
+}
+</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('.lesson-nav a')];
+ const sections=nav.map(a=>$(a.hash.slice(1)));
+ const mark=()=>{let n=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.35)n=i});nav.forEach((a,i)=>i===n?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))};
+ window.addEventListener('scroll',mark,{passive:true});mark();
+ const first=sections[0];
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+   let s=$(a.hash.slice(1));if(!s)return;
+   if(s!==first&&typeof pauseDemo==='function')pauseDemo();
+   s.setAttribute('tabindex','-1');s.focus({preventScroll:true})
+ }));
+})();
+
+(()=>{
+const root=document.getElementById('practice');
+const question=root.querySelector('#question,#quiz-question,#quiz-prompt');
+const p=document.createElement('details');
+p.className='scratch';
+p.innerHTML='<summary>画图打草稿</summary><canvas width="1110" height="600" aria-label="用手指或鼠标画线，也可以在纸上画"></canvas><div class="actions"><button type="button" class="secondary">撤回一笔</button><button type="button" class="secondary">清空</button><span>换题会清空</span></div>';
+question.after(p);
+const can=p.querySelector('canvas'),ctx=can.getContext('2d'),[undo,clear]=p.querySelectorAll('button');
+let lines=[],active=null;
+function refresh(){
+ ctx.clearRect(0,0,1110,600);
+ for(let line of lines){
+   ctx.beginPath();ctx.moveTo(...line[0]);
+   line.forEach(pt=>ctx.lineTo(...pt));ctx.stroke();
+ }
+ undo.disabled=clear.disabled=!lines.length;
+}
+function point(e){
+ const r=can.getBoundingClientRect();
+ return [(e.clientX-r.left)*1110/r.width,(e.clientY-r.top)*600/r.height];
+}
+ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='#185875';ctx.lineWidth=7;
+can.addEventListener('pointerdown',e=>{
+ if(active!==null||e.button!==0)return;
+ active=e.pointerId;can.setPointerCapture(active);
+ let pt=point(e);lines.push([pt,[pt[0]+0.1,pt[1]]]);refresh()
+});
+can.addEventListener('pointermove',e=>{
+ if(active!==e.pointerId)return;
+ const line=lines.at(-1),pt=point(e);ctx.beginPath();ctx.moveTo(...line.at(-1));ctx.lineTo(...pt);ctx.stroke();line.push(pt)
+});
+for(const ev of ['lostpointercapture','pointerup','pointercancel'])can.addEventListener(ev,e=>{if(active===e.pointerId)active=null});
+undo.onclick=()=>{active=null;lines.pop();refresh()};
+clear.onclick=()=>{active=null;lines=[];refresh()};
+function reset(){p.open=false;clear.onclick();p.hidden=question.hidden}
+new MutationObserver(reset).observe(question,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+reset()
+})();
+
+
+</script>
+<script data-math-course-bridge>
+(() => {
+  if (window.parent === window) return;
+  const id = "第2阶段_07_还原问题.html";
+  const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
+  const send = (action, details) => window.parent.postMessage({type:"math-thinking-course-v1",id,action,...details},targetOrigin);
+  window.recordMathQuizProgress = (correct,total) => send("complete",{correct,total});
+})();
+</script>
+</body>
+</html>

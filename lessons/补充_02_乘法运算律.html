@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174438">
+<title>乘法运算律</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f8f2;
+  --white: #fff;
+  --ink: #1e362c;
+  --muted: #4d6657;
+  --green: #215b43;
+  --forest: #174333;
+  --line: #dce6da;
+  --mint: #edf5e9;
+  --gold: #f8de9c;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.65; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #aa5b17; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.wrap { width: min(960px, calc(100% - 48px)); margin-inline: auto; }
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: 124px; margin-top: clamp(12px, 3vw, 28px); padding: 20px clamp(18px, 4vw, 36px); background: var(--forest); color: #fff; border-radius: 24px; }
+.hero h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -.045em; }
+
+.lesson-nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 15px 0; }
+.lesson-nav a { color: var(--muted); border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center; padding: 5px 11px; font-size: .9rem; font-weight: 750; text-decoration: none; }
+.lesson-nav a:hover { color: var(--forest); background: var(--mint); }
+.step { background: var(--white); border: 1px solid var(--line); border-radius: 22px; padding: 24px; margin-bottom: 18px; scroll-margin-top: 14px; }
+.step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.step-number { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 10px; background: var(--mint); color: var(--green); font-weight: 800; font-size: .93rem; }
+.step h2 { margin: 0; font-size: clamp(1.25rem, 4vw, 1.62rem); line-height: 1.3; }
+.step-intro { margin: 0 0 14px; color: var(--muted); }
+.lab-question { margin: 0 0 12px; padding: 10px 14px; border-radius: 11px; background: #fff3d6; }
+.lab-question strong { white-space: nowrap; }
+.lab { display: grid; gap: 12px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mode-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; border-radius: 13px; background: #f2f5ef; }
+.mode { min-height: 44px; display: grid; place-items: center; font-size: .95rem; font-weight: 700; border: 1px solid transparent; border-radius: 9px; padding: 4px 1px; text-align: center; cursor: pointer; }
+.mode:hover { background: #e4eee1; }
+.mode:has(input:checked) { color: var(--forest); background: white; border-color: #a9c2ab; box-shadow: 0 2px 4px #193d2710; }
+.mode:has(input:focus-visible) { outline: 3px solid #aa5b17; outline-offset: 2px; }
+.board { padding: 14px 17px 12px; border: 1px solid #d9e8d7; border-radius: 16px; background: linear-gradient(180deg, #edf6e9 0%, #edf6e9 68%, #e8f2e2 100%); }
+.board-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; font-weight: 740; }
+.board-head span { color: var(--muted); font-size: .84rem; font-weight: 650; }
+.board-caption { margin: 2px 0 0; color: #365643; font-size: .93rem; min-height: 1.6em; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stat { display: flex; justify-content: space-between; align-items: center; gap: 4px 8px; flex-wrap: wrap; min-width: 0; background: #f6f8f3; border: 1px solid var(--line); border-radius: 12px; padding: 7px 12px; color: var(--muted); font-size: .9rem; }
+.stat strong { font-size: 1.13rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rule { margin: 0; padding: 9px 12px; background: #fff3d6; border-radius: 11px; font-size: .94rem; }
+.rule span { display: block; }
+.math { font-weight: 800; font-variant-numeric: tabular-nums; }
+.actions, .question-controls, .answer-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.primary, .secondary, .next-link { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border: 1px solid transparent; border-radius: 11px; font-weight: 750; text-decoration: none; padding: 7px 13px; }
+.primary { color: white; background: var(--green); }
+.primary:hover { background: var(--forest); }
+.primary:disabled { color: #516257; background: #e8eee7; }
+.secondary { background: white; border-color: #b9caba; }
+.secondary:hover, .next-link:hover { background: var(--mint); }
+.next-link { color: var(--green); border-color: var(--line); margin-top: 12px; }
+.lab .next-link { justify-self: start; margin-top: 0; }
+.settings { border-top: 1px solid var(--line); padding-top: 4px; }
+details summary { color: var(--green); cursor: pointer; font-weight: 700; min-height: 44px; padding: 8px 0; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; padding: 6px 12px 10px; background: #f6f8f3; border-radius: 11px; }
+.range-label { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; font-size: .91rem; }
+.range-label output { font-weight: 800; color: var(--green); }
+input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--green); cursor: pointer; }
+.formula { background: var(--mint); border-radius: 11px; padding: 10px 12px; margin: 0 0 12px; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .94rem; }
+th, td { padding: 8px 10px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { color: #345340; font-size: .84rem; }
+th:last-child, td:last-child { text-align: right; white-space: nowrap; }
+.practice-head .progress { margin-left: auto; color: var(--green); font-size: .87rem; font-weight: 750; white-space: nowrap; }
+.question-meta { margin: 12px 0 3px; color: var(--muted); font-size: .88rem; font-weight: 700; }
+.question { margin: 0 0 14px; max-width: 36em; font-size: 1.11rem; font-weight: 750; }
+.answer-row input { width: 93px; min-height: 44px; padding: 7px 10px; color: var(--ink); border: 1px solid #91a89a; border-radius: 10px; }
+.feedback { margin: 9px 0; }
+.feedback:empty { margin: 0; }
+.feedback[data-tone=success] { color: var(--green); font-weight: 750; }
+.feedback[data-tone=error] { color: #963d24; }
+.explanation { margin: 10px 0 0; background: var(--mint); padding: 10px 12px; border-radius: 11px; }
+.question-controls { margin-top: 10px; }
+.summary { font-size: 1.18rem; font-weight: 750; }
+@media (max-width: 520px) {
+  .wrap { width: calc(100% - 24px); }
+  .hero { min-height: 94px; border-radius: 16px; }
+  .lesson-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 5px 0; gap: 0; }
+  .lesson-nav a { justify-content: center; padding-inline: 2px; font-size: .82rem; text-align: center; }
+  .lab-question { padding: 9px 11px; }
+
+  .step { padding: 13px; border-radius: 15px; }
+  .step-intro { font-size: .92rem; margin-bottom: 9px; }
+  .mode { font-size: .85rem; }
+  .board { padding: 9px 10px; }
+  .board-caption { font-size: .84rem; }
+  .stat { padding: 6px 8px; }
+  .stat strong { font-size: 1.03rem; }
+  .settings-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  th, td { padding-inline: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+.hero-array { position: absolute; right: 34px; top: 50%; width: 108px; transform: translateY(-50%) rotate(-10deg); }
+.hero-array rect { fill: #a5cd91; }
+.hero-array rect:nth-child(3n) { fill: #f8de9c; }
+.board-head span { font-size: 1rem; }
+.model { display: block; width: 100%; max-width: 520px; height: 160px; margin: 6px auto; }
+.model text { fill: #285743; font: 700 16px system-ui, sans-serif; }
+.tile { fill: #5a9c76; stroke: #285743; stroke-width: 1; }
+.tile.alt { fill: #f5d585; stroke: #805b1c; }
+.cup { fill: #fffdf5; stroke: #739b80; stroke-width: 1.2; }
+.tray { fill: #d7e9d2; stroke: #437b5a; stroke-width: 1.5; }
+.tray.focus-tray { fill: #fff3d6; stroke: #805b1c; stroke-width: 2; }
+.tray.quiet-tray { fill: none; stroke: #82a490; stroke-dasharray: 3 3; }
+.cup.focus-cup { fill: #fff3d6; stroke: #805b1c; stroke-width: 1.8; }
+.counter { fill: #337c55; }
+.counter.focus-counter { fill: #805b1c; }
+.model[data-mode=group] { height: auto; max-height: 160px; }
+.group-counts { margin: 0; padding: 9px 12px 9px 34px; background: #f6f8f3; border: 1px solid var(--line); border-radius: 12px; }
+.group-counts li + li { margin-top: 4px; }
+.group-counts strong { color: var(--green); }
+.cut { stroke: #805b1c; stroke-width: 2.5; stroke-dasharray: 5 4; }
+.model.changed { animation: reveal .23s ease-out; }
+@keyframes reveal { from { opacity: .5; } to { opacity: 1; } }
+.settings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+input[type=range] { height: 44px; }
+.range-label, .mode, .stat, .rule, .board-caption, .lesson-nav a, .question-meta, .practice-head .progress { font-size: 1rem; }
+.table th, .table td { font-size: 1rem; }
+.table th:last-child, .table td:last-child { text-align: left; white-space: normal; }
+.table tbody th { width: 6em; }
+.equation { display: block; font-weight: 800; }
+.rule .math, .calc { white-space: normal; overflow-wrap: anywhere; }
+.example { display: block; margin-top: 3px; }
+.method-steps { margin: 0; padding-inline-start: 1.5em; }
+.method-steps li + li { margin-top: 5px; }
+.options { display: grid; gap: 6px; margin-bottom: 9px; }
+.option { display: flex; align-items: center; gap: 8px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 5px 10px; cursor: pointer; }
+.option:has(input:checked) { background: var(--mint); border-color: #799783; }
+.option input { accent-color: var(--green); }
+.quiz-scene { margin: 0 0 13px; padding: 8px 14px; background: var(--mint); color: var(--green); border: 1px solid var(--line); border-radius: 14px; }
+.quiz-scene p { margin: 0; color: inherit; }
+.hint-steps { margin: 10px 0 0; padding: 9px 14px 9px 34px; border-radius: 11px; background: var(--mint); }
+.hint-steps li + li { margin-top: 6px; }
+.feedback[data-tone=error] { color: #963d24; }
+.feedback[data-tone=success] { color: var(--green); font-weight: 750; }
+#ai-prompt { display: block; width: 100%; margin: 8px 0; padding: 8px; border: 1px solid #91a89a; border-radius: 10px; font: inherit; color: inherit; resize: vertical; }
+@media (max-width: 520px) {
+  .hero-array { right: 16px; width: 69px; }
+  .lesson-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lesson-nav a { font-size: 1rem; }
+  .model { height: 145px; }
+  .settings-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .table tbody th { width: 5.2em; }
+  .step-intro { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .model.changed { animation: none; }
+}
+
+[hidden]{display:none!important}
+body :is(button,.step-intro,.board-caption,.stat,.rule,.range-label,.lesson-nav a,.feedback,.method-steps,summary,.explanation,.question-meta,.transfer,.formula){font-size:1rem}
+button,summary,input[type=range],.lesson-nav a{min-height:44px}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #176290;outline-offset:3px}
+.step,.lab,.board,.actions,.stat,fieldset,form{min-width:0}
+.step{overflow-wrap:anywhere}
+button,input,textarea{max-width:100%}
+@media(max-width:520px){
+ body .lesson-nav{display:flex;flex-wrap:wrap;gap:2px 6px;justify-content:center}
+ body .lesson-nav a{padding:5px 6px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{min-height:92px;padding-block:16px;margin-top:14px}
+body .lesson-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+body .lesson-nav a{justify-content:center;font-size:16px;padding:6px 2px;line-height:1.25;text-align:center;white-space:normal;color:#285945}
+.lesson-nav a[aria-current=step]{background:#dfeee3;color:#174333}
+body .step{scroll-margin-top:8px}
+body .step h2{line-height:1.35}
+.toSummary,.guideNext{display:inline-flex;align-items:center;justify-content:center;font:inherit;line-height:1.35;min-height:44px;font-weight:650;color:#215b43;text-decoration:none;background:white;border:1px solid #afc8b6;border-radius:10px;padding:8px 13px;cursor:pointer}
+.toSummary,.guideNext{background:#215b43;color:white;border-color:#215b43;opacity:1}
+.toSummary,.guideNext{margin-top:12px;align-self:start;justify-self:start}
+#experiment .range-label{margin-bottom:6px;font-weight:650}
+#experiment .actions:has(#advance){display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:7px}
+#experiment #advance{font-size:17px;min-height:48px}
+#visual svg{max-height:280px}
+#visual .visual-row strong{font-weight:650}
+#visual.interact{cursor:pointer;border-radius:9px}
+#visual.interact:focus-visible{outline:3px solid #176290}
+#visual.interact:hover{box-shadow:0 0 0 2px #b9d6ba}
+#practice .question{line-height:1.65}
+#practice .answer-row{align-items:center}
+#practice #answerUnit{font-weight:700}
+#practice .quiz-scene#category{background:none;padding:0;margin:4px 0;color:#496959}
+#practice .question-controls{margin-top:6px}
+#practice #feedback,#practice #quiz-feedback{overflow-wrap:anywhere}
+#practice .hint-steps{line-height:1.65}
+#practice .choiceBox{display:flex;flex-wrap:wrap;gap:8px}
+#practice .choiceBox button{flex:1;min-width:64px}
+#practice .choiceBox button[aria-pressed=true]{background:#215b43;color:white}
+#practice .choiceBox button[aria-pressed=true]:disabled{opacity:1}
+@media(max-width:620px){
+body .hero{min-height:66px;padding:12px 14px;border-radius:14px;margin-top:10px}
+body .hero h1{font-size:clamp(22px,6vw,28px);max-width:100%}
+body .lesson-nav{gap:2px;margin:5px 0}
+body .lesson-nav a{font-size:16px;padding-inline:0}
+body .step{padding:13px}
+body .step h2{font-size:20px}
+#experiment .actions:has(#advance){grid-template-columns:1fr 1fr 1fr;gap:6px}
+#experiment #advance{grid-column:1/-1}
+#experiment .lab{gap:8px}
+#experiment .board-head{line-height:1.35}
+#stepMeter{font-size:15px}
+#practice .answer-row #submit{flex:1}
+#practice #answer[type=text]{max-width:86px}
+#practice .answer-row{gap:6px}
+}
+
+
+#experiment>.toSummary:not(.ready):not([hidden]){color:#215b43;background:white;border-color:#a9c6b4}
+#experiment:has(>.toSummary.ready) #advance{background:#fff;color:#215b43;border-color:#a9c6b4}
+#practice .question-controls button,#practice #hint,#practice #quiz-hint{min-height:46px}
+.lab button:not(:disabled):active{box-shadow:inset 0 0 0 2px #eead43}
+#practice .scratch{margin:6px 0;max-width:600px;border-block:1px solid #deebe1}
+.scratch summary{padding:8px 0;cursor:pointer;min-height:44px;font-size:16px;color:#215b43;font-weight:650}
+.scratch canvas{display:block;width:100%;aspect-ratio:1.85;height:auto;touch-action:none;cursor:crosshair;border:1px solid #9fb8ac;border-radius:10px;background:radial-gradient(circle,#d8e1dc 1px,transparent 1.5px) 0 0/18px 18px,#fff}
+.scratch .actions{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
+.scratch .actions button{min-height:44px;padding:6px 10px}
+.scratch .actions span{font-size:16px;color:#496559}
+
+
+body .lesson-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+body .lesson-nav a{white-space:normal;text-align:center;line-height:1.3;min-width:0;padding-inline:2px}
+body .lesson-nav a[aria-current=step]{background:#dceee2}
+.xt-lead{margin:4px 0 12px;font-size:17px;line-height:1.6}
+.xt-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}
+.xt-table th,.xt-table td,.xt-table th:last-child,.xt-table td:last-child{white-space:normal;vertical-align:middle;line-height:1.5;text-align:center;overflow-wrap:anywhere;font-size:16px;padding:9px 6px;border-bottom:1px solid #dce6da}
+.xt-table th{background:#eaf3e9;color:#214935}
+.xt-table tbody tr:nth-child(even){background:#f7f9f5}
+.xt-table td:last-child{color:#215b43;font-weight:700}
+.xt-table tr.gold td{background:#ffefc7}
+#rules .formula{margin:12px 0 2px;font-size:16px}
+.xt-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0;padding:4px;background:#f0f4ef;border-radius:13px}
+.xt-mode button{font:inherit;cursor:pointer;font-size:16px;line-height:1.36;font-weight:650;color:#215b43;border-radius:10px;min-height:44px;background:#fff;border:1px solid #bdd3c3;padding:6px 4px}
+.xt-mode button[aria-pressed=true]{color:white;background:#215b43;border-color:#215b43}
+.xt-mode button:hover{box-shadow:inset 0 0 0 2px #96c9ad}
+#extension .board{margin:12px 0;background:#f4f9f3;min-width:0}
+#extension .xt-question{margin:0 0 8px;font-weight:650;font-size:17px}
+#xt-view{max-width:540px;margin:10px auto}
+#xt-view svg{width:100%;height:auto;display:block;max-width:370px;margin:auto}
+#xt-view .xt-table td{background:white}
+#xt-view .xt-table tr.gold td{background:#ffe7ac}
+#xt-caption{margin:6px 0 0;min-height:1.6em;line-height:1.55;font-size:16px}
+#extension .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#extension button{font-size:16px;min-height:44px;cursor:pointer}
+#extension .actions button:disabled{opacity:.55;cursor:default}
+#xt-rule{display:block;margin:12px 0 0;line-height:1.6;background:#fff3d6;font-size:16px;padding:12px;border-radius:10px}
+#xt-rule[hidden]{display:none}
+.xt-progress{margin-left:auto;color:#3c604b;font-variant-numeric:tabular-nums}
+.xt-rack{display:grid;grid-template-columns:repeat(var(--cols),1fr);max-width:min(100%,calc(var(--cols)*52px));margin:6px auto;gap:3px}
+.xt-rack span{background:white;display:grid;place-items:center;box-sizing:border-box;border-radius:5px;border:1px solid #b6ccbb;min-height:30px;min-width:0;line-height:1.3;text-align:center;font-weight:650;padding-block:4px}
+.xt-rack span.green{background:#9dd2b1;border-color:#518e68}
+.xt-rack span.blue{background:#afd9ed;border-color:#5188a4}
+.xt-rack span.gold{background:#ffdc88;border-color:#b4872d}
+.xt-rack span.edge{border:2px dashed #995024}
+.xt-rack span.gone{visibility:hidden}
+.xt-bars{display:grid;grid-template-columns:4em 1fr 2em;align-items:center;gap:5px;min-height:36px}
+.xt-bars span{background:#e1e9e2;border-radius:5px;overflow:hidden}
+.xt-bars i{display:block;height:22px;background:#74b891;border-radius:4px}
+.xt-bars:nth-child(2n) i{background:#8cbfd3}
+.xt-pile{display:flex;align-items:center;gap:6px;margin:12px 0;flex-wrap:nowrap}
+.xt-pile i{width:22px;min-width:0;aspect-ratio:1;border-radius:50%;background:#97cba9;border:1px solid #50795f}
+.xt-pile:nth-child(even) i{background:#afd9ed}
+.xt-eq{font-size:clamp(18px,4vw,25px);text-align:center;font-weight:750;padding:14px 4px;color:#215b43}
+.xt-group{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0;justify-content:center}
+.xt-group b{border:1px solid #719e84;background:#d4eddb;padding:3px 5px;border-radius:7px;color:#215b43}
+.xt-square .xt-rack{gap:1px}
+.xt-square .xt-rack span{aspect-ratio:1;border-radius:0;min-height:0;padding:0}
+.xt-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:#215b43;border:1px solid #b8cdbd;border-radius:11px;padding:8px 12px;margin-top:12px}
+.xt-link:hover{background:#eaf3e9}
+#method-summary .xt-method,#method .xt-method{margin:10px 0 0;color:#345743;font-size:16px}
+@media(max-width:620px){
+ body .lesson-nav a{font-size:16px;line-height:1.3;padding:6px 0}
+ body .lesson-nav{gap:2px}
+ .xt-table td,.xt-table th,.xt-table th:last-child,.xt-table td:last-child{padding:8px 3px}
+ #extension .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #extension .actions button{padding:7px 3px}
+ #extension .actions .xt-progress{margin:0;text-align:center}
+ #xt-next{grid-column:1/-1}
+}
+@media(max-width:400px){body .lesson-nav a{word-break:keep-all;overflow-wrap:anywhere}body .lesson-nav a span{display:block}body .lesson-nav a{flex-direction:column}}
+
+
+.xt-rack span.both{background:linear-gradient(90deg,#9dd2b1 33.33%,#afd9ed 33.33%)}
+
+#xt-view.fixed-size .xt-rack{max-width:calc(var(--cols)*6.25%);gap:0}
+#xt-view.fixed-size{display:grid;align-items:center;min-height:clamp(76px,19vw,142px)}
+#xt-view.fixed-size .xt-rack{width:100%}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+  <header class="hero">
+    <h1>乘法运算律</h1>
+    <svg class="hero-array" viewBox="0 0 117 75" aria-hidden="true">
+      <rect x="2" y="2" width="32" height="32" rx="7"/><rect x="42" y="2" width="32" height="32" rx="7"/><rect x="82" y="2" width="32" height="32" rx="7"/>
+      <rect x="2" y="41" width="32" height="32" rx="7"/><rect x="42" y="41" width="32" height="32" rx="7"/><rect x="82" y="41" width="32" height="32" rx="7"/>
+    </svg>
+  </header>
+  <nav class="lesson-nav" aria-label="学习步骤"><a href="#experiment"><span>动手</span><span>探索</span></a><a href="#rules"><span>发现</span><span>规律</span></a><a href="#extension"><span>拓展</span><span>应用</span></a><a href="#method"><span>方法</span><span>小结</span></a><a href="#practice"><span>闯关</span><span>练习</span></a></nav>
+  <section class="step" id="experiment" aria-labelledby="lab-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">1</span><h2 id="lab-title">动手探索</h2></div>
+    <p class="lab-question" id="lab-question"></p>
+    <div class="lab">
+      <fieldset>
+        <legend class="sr-only">选择要探索的运算律</legend>
+        <div class="mode-group">
+          <label class="mode"><input class="sr-only" type="radio" name="law" value="swap" checked>交换律</label>
+          <label class="mode"><input class="sr-only" type="radio" name="law" value="group">结合律</label>
+          <label class="mode"><input class="sr-only" type="radio" name="law" value="split">分配律</label>
+        </div>
+      </fieldset>
+      <div class="board">
+        <div class="board-head"><strong id="board-title"></strong><span id="board-state"></span></div>
+        <svg class="model" id="model" role="img" aria-labelledby="model-title" preserveAspectRatio="xMidYMid meet"></svg>
+        <p class="board-caption" id="board-caption" role="status"></p>
+      </div>
+      <ol class="group-counts" id="group-counts" aria-live="polite" hidden>
+        <li><span id="group-first-label"></span> <strong id="group-first-calc"></strong></li>
+        <li><span id="group-next-label"></span> <strong id="group-next-calc"></strong></li>
+      </ol>
+      <div class="stats" id="lab-stats">
+        <div class="stat"><span>当前算式</span><strong id="expression" class="calc"></strong></div>
+        <div class="stat"><span id="total-label">方格总数</span><strong id="total"></strong></div>
+      </div>
+      <p class="rule" id="lab-rule" role="status" hidden><span id="lab-equality" class="math"></span><span id="lab-reason"></span></p>
+      <div class="actions">
+        <button class="primary" id="transform" type="button"></button>
+        <button class="secondary" id="demo" type="button">看演示</button>
+        <button class="secondary" id="clear" type="button">重置实验</button>
+      </div>
+      
+      <a class="next-link" href="#rules">对照三条规律 ↓</a>
+    </div>
+  </section>
+  <section class="step" id="rules" aria-labelledby="rules-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">2</span><h2 id="rules-title">发现规律</h2></div>
+    <table class="table">
+      <thead><tr><th scope="col">运算律</th><th scope="col">变了什么？为什么结果相等？</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">交换律</th><td><strong class="equation">a × b = b × a</strong>交换两数的位置。同一批方格的行和列互换，方格总数保持不变。<span class="example">例如 3 × 5 = 5 × 3。</span></td></tr>
+        <tr><th scope="row">结合律</th><td><strong class="equation">a × (b × c) = (a × b) × c</strong>括号里的两个数先乘。三个数的顺序相同，括号一换，先算什么就变了。<span class="example">2 × (3 × 4) 先算每盘 12 颗，(2 × 3) × 4 先算一共 6 杯。两边都数到 24 颗。</span></td></tr>
+        <tr><th scope="row">分配律</th><td><strong class="equation">a × (b + c) = a × b + a × c</strong>把每行拆成两段，两段都有 a 行。分别数出两块的方格，再加起来。<span class="example">例如 3 × (4 + 2) = 3 × 4 + 3 × 2。</span></td></tr>
+      </tbody>
+    </table>
+    <details class="settings">
+      <summary>拓展：每行先拿掉一段</summary>
+      <p class="formula"><strong class="equation">a × (b − c) = a × b − a × c（b ≥ c）</strong>每行有 b 个方格，拿掉 c 个。可以先数留下的，也可以先数完整的，再减去拿掉的。</p>
+    </details>
+  <a class="xt-link" href="#extension">看看补成整十再乘 ↓</a></section>
+  <section class="step" id="extension" aria-labelledby="ext-title">
+<div class="step-head"><span class="step-number" aria-hidden="true">3</span><h2 id="ext-title">拓展：补成整十再乘</h2></div>
+<div class="xt-mode" role="group" aria-label="切换对比条件"><button type="button" aria-pressed="true">每排 9 个</button><button type="button" aria-pressed="false">每排 11 个</button></div>
+<div class="board">
+<p class="xt-question" id="xt-question"></p>
+<div id="xt-view" class="xt-view xt-square"></div>
+<p id="xt-caption" class="board-caption" role="status"></p>
+</div>
+<div class="actions"><button class="primary" type="button" id="xt-next"></button><button class="secondary" type="button" id="xt-prev">退一步</button><button class="secondary" type="button" id="xt-play">看演示</button><button class="secondary" type="button" id="xt-reset">重来</button><span class="xt-progress" id="xt-progress"></span></div>
+<p class="rule" id="xt-rule" hidden role="status"></p><a class="xt-link" href="#method">回顾方法 ↓</a></section>
+<section class="step" id="method" aria-labelledby="method-title">
+    <div class="step-head"><h2 id="method-title">方法小结</h2></div>
+    <ul class="method-steps">
+      <li><strong>交换律</strong>把因数换个位置，让容易相乘的两个数挨在一起。</li>
+      <li><strong>结合律</strong>把容易相乘的因数先算，常用来凑整十、整百。</li>
+      <li><strong>分配律</strong>遇到乘一个和或差，让括号里的每一项都和外面的因数相乘。看到两项乘法有相同因数，也可以把它提出来。</li>
+    <li>用整十数替代原数时，每一排多算或少算的部分都要补回来。</li></ul>
+    <a class="next-link" href="#practice">去闯关 ↓</a>
+  </section>
+  <section class="step" id="practice" aria-labelledby="practice-title">
+    <div class="step-head practice-head"><span class="step-number" aria-hidden="true">4</span><h2 id="practice-title">闯关练习</h2><span class="progress" id="progress"></span></div>
+    <div id="quiz">
+      <div class="quiz-scene"><p class="question-meta" id="question-meta"></p></div>
+      <h3 class="question" id="question" tabindex="-1"></h3>
+      <form id="answer-form" autocomplete="off">
+        <fieldset class="options" id="options" aria-labelledby="question"></fieldset>
+        <div class="answer-row">
+          <label for="answer" id="answer-label">你的答案</label><input id="answer" inputmode="numeric" maxlength="8" aria-describedby="question">
+          <button class="primary" id="submit" type="submit">检查答案</button>
+        </div>
+      </form>
+      <p class="feedback" id="feedback" role="status"></p>
+      <ol id="hints" class="hint-steps" aria-live="polite" hidden></ol>
+      <details class="explanation" id="explanation" hidden><summary>完整解析</summary><div id="solution"></div></details>
+      <div class="question-controls">
+        <button class="secondary" id="hint" type="button">看提示</button>
+        <button class="secondary" id="prev" type="button">上一题</button>
+        <button class="secondary" id="next" type="button">下一题</button>
+      </div>
+    </div>
+    <div id="quiz-end" hidden>
+      <p id="quiz-score" class="summary" tabindex="-1"></p>
+      <div class="actions"><button class="primary" id="review" type="button">回看题目</button><button class="secondary" id="restart" type="button">重新闯关</button></div>
+    </div>
+  </section>
+  <section class="step" id="ai-followup" aria-labelledby="ai-title">
+    <details>
+      <summary id="ai-title">AI 自由追问</summary>
+      <p class="step-intro">把提示词复制给 AI，再告诉它你想弄懂哪一条规律，或者发一道你卡住的题。</p>
+      <label class="sr-only" for="ai-prompt">乘法运算律 AI 陪学提示词</label>
+      <textarea id="ai-prompt" readonly rows="8">请当我的小学四年级数学陪练，陪我探索乘法交换律、结合律和分配律。先让我选想弄懂的规律或给你一道题。每次只问我一个小问题，等我回答后再继续。
+
+先让我猜想或画图，再请我用数字或算式验证。交换律可以用方格的行和列，结合律可以用几盘几杯几颗珠子，分配律可以用切开或拿掉一块方格。请引导我自己说出什么变了、什么保持不变。
+
+答错时先给一条小提示，让我再试；如果我还卡住，再给更具体的提示，最后才讲完整解法。用短句和小数字，随时接受我的追问或新题。</textarea>
+      <button class="secondary" id="copy" type="button">复制提示词</button>
+      <p class="feedback" id="copy-status" role="status"></p>
+    </details>
+  </section>
+</main>
+</div>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const laws = {
+  swap: {
+    title: '方格阵列', total: '方格总数',
+    question: '把原来的每一列排成一行，猜猜方格总数会变吗？',
+    labels: ['原来的行数', '原来每行的格数'], defaults: [3, 5], max: [6, 6],
+    change: '交换行和列', undo: '换回原来的排列', before: '交换前', after: '交换后'
+  },
+  group: {
+    title: '托盘里的珠子', total: '珠子总数',
+    question: '先看金色托盘里有几颗珠子，再试试按杯数。猜猜两次会数到一样多吗？',
+    labels: ['托盘数', '每盘的杯数', '每杯的珠子数'], defaults: [2, 3, 4], max: [4, 4, 5],
+    change: '换成按杯数', undo: '换回按盘数', before: '按盘数', after: '按杯数'
+  },
+  split: {
+    title: '双色方格', total: '方格总数',
+    question: '沿两种颜色的交界切开。分开数两块，和数整块一样多吗？',
+    labels: ['行数', '每行的绿格数', '每行的黄格数'], defaults: [3, 4, 2], max: [6, 5, 5],
+    change: '沿颜色切开', undo: '拼回一整块', before: '合起来数', after: '分开数再相加'
+  }
+};
+let mode = 'swap';
+let changed = false;
+let comparedGroups = false;
+let demoTimer = null;
+const model = byId('model');
+
+const rect = (x, y, w, h, css, r = 3) =>
+  '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" class="' + css + '"/>';
+const dot = (x, y, highlighted) =>
+  '<circle cx="' + x + '" cy="' + y + '" r="3.6" class="' + (highlighted ? 'counter focus-counter' : 'counter') + '"/>';
+const label = (x, y, words, anchor = 'middle') =>
+  '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + words + '</text>';
+
+function tiles(a, b, c = 0, apart = false) {
+  const size = c ? 20 : 22;
+  const width = (b + c) * size + (apart ? 18 : 0);
+  const left = (320 - width) / 2;
+  const top = 24;
+  const height = top + a * size + 4;
+  let drawing = label(left + b * size / 2, 17, b + ' 列');
+  if (c) drawing += label(left + b * size + (apart ? 18 : 0) + c * size / 2, 17, c + ' 列');
+  for (let row = 0; row < a; row++) {
+    for (let col = 0; col < b + c; col++) {
+      const gold = c ? col >= b : (changed ? row === 0 : col === 0);
+      drawing += rect(left + col * size + (apart && gold ? 18 : 0), top + row * size, size - 2, size - 2, gold ? 'tile alt' : 'tile');
+    }
+  }
+  if (apart) {
+    const cut = left + b * size + 8;
+    drawing += '<path class="cut" d="M' + cut + ' ' + top + 'v' + (a * size - 2) + '"/>';
+  }
+  drawing += label(left - 8, top + (a * size) / 2 + 5, a + ' 行', 'end');
+  return {drawing, height};
+}
+
+function beads(a, b, c) {
+  const pitchX = 54;
+  const pitchY = 36;
+  const cupWidth = 48;
+  const width = (b - 1) * pitchX + cupWidth;
+  const left = (320 - width) / 2;
+  let drawing = '';
+  for (let row = 0; row < a; row++) {
+    const y = 7 + row * pitchY;
+    const focusTray = !changed && row === 0;
+    const trayStyle = focusTray ? 'tray focus-tray' : changed ? 'tray quiet-tray' : 'tray';
+    drawing += rect(left - 7, y - 3, width + 14, 29, trayStyle, 7);
+    for (let column = 0; column < b; column++) {
+      const x = left + column * pitchX;
+      drawing += rect(x, y, cupWidth, 23, changed ? 'cup focus-cup' : 'cup', 6);
+      for (let bead = 0; bead < c; bead++) {
+        drawing += dot(x + cupWidth / 2 + (bead - (c - 1) / 2) * 8.8, y + 11.5, focusTray);
+      }
+    }
+  }
+  return {drawing, height: 2 + a * pitchY};
+}
+
+function renderModel(animate = false) {
+  const law = laws[mode];
+  const [a, b, c=2] = laws[mode].defaults;
+  const rule = byId('lab-rule');
+  const multiplication = a + ' × ' + b;
+  let picture, before, after, total, description, reason;
+
+  if (mode === 'swap') {
+    const [rows, columns] = changed ? [b, a] : [a, b];
+    picture = tiles(rows, columns);
+    before = multiplication;
+    after = b + ' × ' + a;
+    total = a * b;
+    description = rows + ' 行，每行 ' + columns + ' 格。黄格排成一' + (changed ? '行。' : '列。');
+    reason = '原来每一列现在排成了一行，方格还是同一批。';
+  } else if (mode === 'group') {
+    picture = beads(a, b, c);
+    before = a + ' × (' + b + ' × ' + c + ')';
+    after = '(' + multiplication + ') × ' + c;
+    total = a * b * c;
+    const perTray = b * c;
+    const cups = a * b;
+    description = a + ' 盘，每盘 ' + b + ' 杯，每杯 ' + c + ' 颗。';
+    reason = '括号表示先乘哪两个数。数字的顺序一样，两种数法数的是同一批珠子。';
+    byId('group-first-label').textContent = changed ? '先算一共几杯。' : '先算一盘有几颗。';
+    byId('group-first-calc').textContent = changed ? multiplication + ' = ' + cups + ' 杯' :
+      b + ' × ' + c + ' = ' + perTray + ' 颗';
+    byId('group-next-label').textContent = changed ? '再算这些杯里一共几颗。' : '再算这些盘里一共几颗。';
+    byId('group-next-calc').textContent = changed ?
+      after + ' = ' + cups + ' × ' + c + ' = ' + total + ' 颗' :
+      before + ' = ' + a + ' × ' + perTray + ' = ' + total + ' 颗';
+    if (changed) comparedGroups = true;
+  } else {
+    picture = tiles(a, b, c, changed);
+    before = a + ' × (' + b + ' + ' + c + ')';
+    after = multiplication + ' + ' + a + ' × ' + c;
+    total = a * (b + c);
+    description = changed ? '两块都有 ' + a + ' 行。绿格 ' + a * b + ' 个，黄格 ' + a * c + ' 个。' :
+      a + ' 行，每行 ' + b + ' 个绿格、' + c + ' 个黄格。';
+    reason = '切开后，两块都要数 ' + a + ' 行，所以两个列数都要乘 ' + a + '。';
+  }
+
+  byId('lab-question').textContent = mode === 'group' && changed ?
+    '珠子还在原地。现在数所有杯子，再乘每杯的颗数。' : law.question;
+  byId('board-title').textContent = law.title;
+  byId('board-state').textContent = changed ? law.after : law.before;
+  byId('group-counts').hidden = mode !== 'group';
+  byId('lab-stats').hidden = mode === 'group';
+  model.dataset.mode = mode;
+  model.setAttribute('viewBox', '0 0 320 ' + picture.height);
+  model.innerHTML = '<title id="model-title">' + description + '</title>' + picture.drawing;
+  model.classList.remove('changed');
+  if (animate) {
+    model.getBoundingClientRect();
+    model.classList.add('changed');
+  }
+  byId('board-caption').textContent = description;
+  byId('expression').textContent = changed ? after : before;
+  byId('total-label').textContent = law.total;
+  byId('total').textContent = total + (mode === 'group' ? ' 颗' : ' 个');
+  byId('transform').textContent = changed ? law.undo : law.change;
+  rule.hidden = !(mode === 'group' ? comparedGroups : changed);
+  if (!rule.hidden) {
+    byId('lab-equality').textContent = before + ' = ' + after + ' = ' + total;
+    byId('lab-reason').textContent = reason;
+  }
+}
+
+function pauseDemo(){stopDemo()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDemo()});
+window.addEventListener('pagehide',stopDemo);
+document.getElementById('extension').addEventListener('click',stopDemo,true);
+function stopDemo() {
+  clearTimeout(demoTimer);
+  demoTimer = null;
+  byId('demo').textContent = '看演示';
+}
+
+function resetLab() {
+  stopDemo();
+  changed = false;
+  comparedGroups = false;
+  renderModel();
+}
+
+document.querySelectorAll('input[name=law]').forEach(input => {
+  input.addEventListener('change', () => {
+    mode = input.value;
+    resetLab();
+  });
+});
+byId('transform').addEventListener('click', () => {
+  stopDemo();
+  changed = !changed;
+  renderModel(true);
+});
+byId('clear').addEventListener('click', resetLab);
+byId('demo').addEventListener('click', () => {
+  if (demoTimer !== null) {
+    stopDemo();
+    return;
+  }
+  changed = false;
+  renderModel();
+  byId('demo').textContent = '停止演示';
+  demoTimer = setTimeout(() => {
+    stopDemo();
+    changed = true;
+    renderModel(true);
+  }, mode === 'group' ? 3200 : 950);
+});
+
+const questions = [
+  {
+    name: '行和列', text: '4 行方格，每行 7 格。把原来的每一列排成一行，哪个算式表示重新排列后的方格？',
+    options: ['4 × 7', '7 × 4', '7 + 4'], answer: 1,
+    hints: ['乘法算式的第一个数表示行数。原来的每一列现在都变成什么？', '原来每行有 7 格，也就是有 7 列。新排法的每一行有多少格？'],
+    reason: '原来的 7 列变成 7 行，原来有 4 行，所以现在每行有 4 格。',
+    solution: '重新排列后是 7 行，每行 4 格。4 × 7 = 7 × 4 = 28，依据是乘法交换律。'
+  },
+  {
+    name: '先乘哪两个数', text: '把 8 × (5 × 2) 改成 (8 × 5) × 2，用了哪条规律？',
+    options: ['乘法交换律', '乘法结合律', '乘法分配律'], answer: 1,
+    hints: ['从左到右读一读两边的因数。它们的顺序变了吗？', '看看括号的位置。原来先乘哪两个数？现在呢？'],
+    reason: '三个因数的顺序相同，括号改变了先乘的两个数。',
+    solution: '左边先算 5 × 2，再算 8 × 10。右边先算 8 × 5，再算 40 × 2。两边都得 80，改写用的是乘法结合律。'
+  },
+  {
+    name: '拆开再算', text: '把 6 × (10 + 3) 写成 6 × 10 + □。□ 里应该填多少？',
+    answer: 18,
+    hints: ['想象 6 行方格，每行先数 10 格。每行还剩多少格要数？', '剩下的那一块也有 6 行，每行 3 格。可以写成 6 × □。'],
+    reason: '右边的小块也有 6 行，所以还要加上 6 × 3。',
+    solution: '按乘法分配律，6 × (10 + 3) = 6 × 10 + 6 × 3 = 60 + 18 = 78。空格填 18。'
+  },
+  {
+    name: '把两块拼回去', text: '把 9 × 14 + 9 × 6 写成一个乘法算式，哪一个正确？',
+    options: ['9 × (14 + 6)', '(9 + 9) × (14 + 6)', '9 × (14 × 6)'], answer: 0,
+    hints: ['把两个乘法算式想成两块方格。它们都有几行？', '两块并排拼起来。原来每行是 14 格和 6 格，拼好后怎么求每行的总格数？'],
+    reason: '两块都有 9 行，拼接只把每行的 14 格和 6 格合起来。',
+    solution: '逆用乘法分配律，9 × 14 + 9 × 6 = 9 × (14 + 6) = 9 × 20 = 180。'
+  },
+  {
+    name: '两条规律一起用', text: '学校买了 25 盒彩笔，每盒 7 袋，每袋 4 支。把 25 和 4 凑成 100，一共有多少支？',
+    answer: 700,
+    hints: ['原算式是 25 × 7 × 4。交换后两个因数，能让哪两个数挨在一起？', '先算 (25 × 4)，再乘中间原来的那个因数。'],
+    reason: '先交换 7 和 4，再把 25 和 4 结合起来先算。',
+    solution: '25 × 7 × 4 = 25 × 4 × 7 = (25 × 4) × 7 = 100 × 7 = 700（支）。'
+  },
+  {
+    name: '少一份，要少几次', text: '15 排座位，每排原有 20 个，后来每排撤掉 2 个。哪一个算式表示现在的座位总数？',
+    options: ['15 × 20 − 2', '15 × 20 − 15 × 2', '15 × 20 + 15 × 2'], answer: 1,
+    hints: ['题目说的是每排撤掉 2 个。先想想是几排都要撤。', '先求原来有多少座位，再求一共撤掉多少座位。最后该用哪种运算？'],
+    reason: '15 排都各撤掉 2 个，所以要减去 15 × 2。',
+    solution: '先算每排剩下的，也可以从总数里减去撤掉的。15 × (20 − 2) = 15 × 20 − 15 × 2 = 300 − 30 = 270（个）。'
+  }
+];
+
+let current = 0;
+const freshAttempt = () => ({value: '', hintCount: 0, correct: false, feedback: '', tone: '', open: false});
+let attempts = questions.map(freshAttempt);
+const numeric = byId('answer');
+const options = byId('options');
+const explanation = byId('explanation');
+
+function renderFeedback() {
+  const question = questions[current];
+  const attempt = attempts[current];
+  const hints = byId('hints');
+  byId('feedback').textContent = attempt.feedback;
+  byId('feedback').dataset.tone = attempt.tone;
+  hints.replaceChildren(...question.hints.slice(0, attempt.hintCount).map(words => {
+    const item = document.createElement('li');
+    item.textContent = words;
+    return item;
+  }));
+  hints.hidden = !attempt.hintCount;
+  explanation.hidden = !attempt.correct && attempt.hintCount <= question.hints.length;
+  explanation.open = !explanation.hidden && attempt.open;
+  byId('hint').hidden = !explanation.hidden;
+  byId('hint').textContent = attempt.hintCount >= question.hints.length ? '看完整解析' :
+    attempt.hintCount ? '再给一点提示' : '看提示';
+  byId('submit').disabled = attempt.correct;
+  numeric.readOnly = attempt.correct;
+  options.disabled = attempt.correct;
+}
+
+function showQuestion(focus = false) {
+  const question = questions[current];
+  const attempt = attempts[current];
+  byId('quiz').hidden = false;
+  byId('quiz-end').hidden = true;
+  byId('progress').textContent = '第 ' + (current + 1) + ' / ' + questions.length + ' 题';
+  byId('question-meta').textContent = question.name;
+  byId('question').textContent = question.text;
+  byId('solution').textContent = question.solution;
+  byId('prev').disabled = current === 0;
+  byId('next').textContent = current === questions.length - 1 ? '查看结果' : '下一题';
+  options.hidden = !question.options;
+  numeric.hidden = byId('answer-label').hidden = Boolean(question.options);
+  options.replaceChildren(...(question.options || []).map((words, index) => {
+    const option = document.createElement('label');
+    option.className = 'option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'answer-choice';
+    input.value = String(index);
+    input.checked = attempt.value === input.value;
+    option.append(input, words);
+    return option;
+  }));
+  numeric.value = question.options ? '' : attempt.value;
+  renderFeedback();
+  if (focus) byId('question').focus();
+}
+
+byId('answer-form').addEventListener('input', event => {
+  if (event.target === numeric || event.target.name === 'answer-choice') {
+    attempts[current].value = event.target.value;
+  }
+});
+byId('answer-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const question = questions[current];
+  const attempt = attempts[current];
+  if (attempt.correct) return;
+  const checked = options.querySelector('input:checked');
+  const value = question.options ? (checked?.value ?? '') : numeric.value.trim().replace(/[０-９]/g,
+    digit => String(digit.charCodeAt(0) - '０'.charCodeAt(0)));
+  if (!value || (!question.options && (!/^\d+$/.test(value) || Number(value) > 10000))) {
+    attempt.feedback = question.options ? '请先选择一个算式或运算律。' : '请输入 0 到 10000 之间的整数。';
+    attempt.tone = 'error';
+    (question.options ? options.querySelector('input') : numeric).focus();
+  } else {
+    attempt.correct = Number(value) === question.answer;
+    if (attempt.correct) {
+      attempt.feedback = '答对了！' + question.reason;
+      attempt.tone = 'success';
+    } else {
+      if (attempt.hintCount === 0) attempt.hintCount = 1;
+      attempt.feedback = '再试一次。可以先想一想下面的提示。';
+      attempt.tone = 'error';
+    }
+  }
+  renderFeedback();
+  if (attempt.correct) explanation.querySelector('summary').focus();
+});
+byId('hint').addEventListener('click', () => {
+  const attempt = attempts[current];
+  attempt.hintCount++;
+  attempt.open = attempt.hintCount > questions[current].hints.length;
+  if (!attempt.open) {
+    attempt.feedback = '';
+    attempt.tone = '';
+  }
+  renderFeedback();
+  if (attempt.open) explanation.querySelector('summary').focus();
+});
+explanation.querySelector('summary').addEventListener('click', () => {
+  attempts[current].open = !explanation.open;
+});
+byId('prev').addEventListener('click', () => { current--; showQuestion(true); });
+byId('next').addEventListener('click', () => {
+  if (current < questions.length - 1) {
+    current++;
+    showQuestion(true);
+    return;
+  }
+  const correct = attempts.filter(attempt => attempt.correct).length;
+  byId('quiz').hidden = true;
+  byId('quiz-end').hidden = false;
+  byId('progress').textContent = '闯关结果';
+  const score = byId('quiz-score');
+  score.textContent = '答对 ' + correct + ' / ' + questions.length + ' 题' + (correct === questions.length ? '，全部通关！' : '。');
+  if (attempts.every((a,k)=>a.correct || a.hintCount>questions[k].hints.length)) {
+    window.recordMathQuizProgress?.(correct, questions.length);
+  } else score.textContent += ' 还有没完成的题，回去试一试吧。';
+  score.focus();
+});
+byId('review').addEventListener('click', () => {
+  const unfinished = attempts.findIndex(attempt => !attempt.correct);
+  current = unfinished < 0 ? 0 : unfinished;
+  showQuestion(true);
+});
+byId('restart').addEventListener('click', () => {
+  attempts = questions.map(freshAttempt);
+  current = 0;
+  showQuestion(true);
+});
+
+byId('copy').addEventListener('click', async () => {
+  const prompt = byId('ai-prompt');
+  const status = byId('copy-status');
+  try {
+    await navigator.clipboard.writeText(prompt.value);
+    status.textContent = '已复制提示词。';
+  } catch {
+    const scrollTop = prompt.scrollTop;
+    prompt.focus({preventScroll: true});
+    prompt.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    if (copied) {
+      prompt.setSelectionRange(0, 0);
+      prompt.scrollTop = scrollTop;
+      byId('copy').focus({preventScroll: true});
+    }
+    status.textContent = copied ? '已复制提示词。' : '已选中提示词，可以用设备自带的复制功能。';
+  }
+});
+resetLab();
+showQuestion();
+</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('.lesson-nav a')];
+ const sections=nav.map(a=>$(a.hash.slice(1)));
+ const mark=()=>{let n=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.35)n=i});nav.forEach((a,i)=>i===n?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))};
+ window.addEventListener('scroll',mark,{passive:true});mark();
+ const first=sections[0];
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+   let s=$(a.hash.slice(1));if(!s)return;
+   if(s!==first&&typeof pauseDemo==='function')pauseDemo();
+   s.setAttribute('tabindex','-1');s.focus({preventScroll:true})
+ }));
+})();
+
+(()=>{
+const root=document.getElementById('practice');
+const question=root.querySelector('#question,#quiz-question,#quiz-prompt');
+const p=document.createElement('details');
+p.className='scratch';
+p.innerHTML='<summary>画图打草稿</summary><canvas width="1110" height="600" aria-label="用手指或鼠标画线，也可以在纸上画"></canvas><div class="actions"><button type="button" class="secondary">撤回一笔</button><button type="button" class="secondary">清空</button><span>换题会清空</span></div>';
+question.after(p);
+const can=p.querySelector('canvas'),ctx=can.getContext('2d'),[undo,clear]=p.querySelectorAll('button');
+let lines=[],active=null;
+function refresh(){
+ ctx.clearRect(0,0,1110,600);
+ for(let line of lines){
+   ctx.beginPath();ctx.moveTo(...line[0]);
+   line.forEach(pt=>ctx.lineTo(...pt));ctx.stroke();
+ }
+ undo.disabled=clear.disabled=!lines.length;
+}
+function point(e){
+ const r=can.getBoundingClientRect();
+ return [(e.clientX-r.left)*1110/r.width,(e.clientY-r.top)*600/r.height];
+}
+ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='#185875';ctx.lineWidth=7;
+can.addEventListener('pointerdown',e=>{
+ if(active!==null||e.button!==0)return;
+ active=e.pointerId;can.setPointerCapture(active);
+ let pt=point(e);lines.push([pt,[pt[0]+0.1,pt[1]]]);refresh()
+});
+can.addEventListener('pointermove',e=>{
+ if(active!==e.pointerId)return;
+ const line=lines.at(-1),pt=point(e);ctx.beginPath();ctx.moveTo(...line.at(-1));ctx.lineTo(...pt);ctx.stroke();line.push(pt)
+});
+for(const ev of ['lostpointercapture','pointerup','pointercancel'])can.addEventListener(ev,e=>{if(active===e.pointerId)active=null});
+undo.onclick=()=>{active=null;lines.pop();refresh()};
+clear.onclick=()=>{active=null;lines=[];refresh()};
+function reset(){p.open=false;clear.onclick();p.hidden=question.hidden}
+new MutationObserver(reset).observe(question,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+reset()
+})();
+
+
+</script>
+<script data-math-course-bridge>
+(() => {
+  if (window.parent === window) return;
+  const id = "补充_02_乘法运算律.html";
+  const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
+  const send = (action, details) => window.parent.postMessage({type:"math-thinking-course-v1",id,action,...details},targetOrigin);
+  window.recordMathQuizProgress = (correct,total) => send("complete",{correct,total});
+})();
+</script>
+<script>
+(()=>{
+const root=document.getElementById('extension');
+const get=id=>document.getElementById('xt-'+id);
+const choices=[...root.querySelectorAll('.xt-mode button')];
+let m=0,s=0,timer=null;
+function loop(n,f){return Array.from({length:n},(_,i)=>f(i)).join('')}
+function rack(n,w,c,l=()=> ''){return '<div class="xt-rack" style="--cols:'+w+'">'+loop(n,k=>'<span class="'+c(k)+'">'+l(k)+'</span>')+'</div>'}
+function scene(){
+let n=m?11:9;return ['摆 6 排，每排 '+n+' 个方块。每排先按 10 个算，一共要调整几个？',s?m?'每排补回 1 个':'每排去掉 1 个':'先按 10 个一排',2,rack(66,11,k=>{let j=k%11;return j<(s===1?10:n)?j>=9&&!m?'gold':j===10?'gold':'green':j===10&&m?'edge':'gone'}),['数一数每排离 10 差多少。','6 排各算 10 个，先得到 60 个。','每排调 1 个，6 排就要调 6 个。'][s],m?'6×11＝6×10＋6＝66。':'6×9＝6×10－6＝54。']
+}
+function draw(){
+ const [prompt,act,end,view,caption,rule]=scene(),done=s===end;
+ get('question').textContent=prompt;
+ get('view').innerHTML=view;
+ get('caption').textContent=caption;
+ get('progress').textContent=s?'第 '+s+' / '+end+' 步':'共 '+end+' 步';
+ get('next').textContent=done?'再走一遍':act;
+ get('prev').disabled=!s;
+ get('play').textContent=timer!==null?'暂停':s&&!done?'继续演示':'看演示';
+ get('play').setAttribute('aria-pressed',String(timer!==null));
+ get('rule').hidden=!done;
+ get('rule').textContent=done?rule:'';
+ choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===m)));
+}
+function stop(){
+ if(timer!==null){clearInterval(timer);timer=null;draw()}
+}
+function takeStep(){
+ const end=scene()[2];
+ s=s>=end?0:s+1;
+ if(s===end&&timer!==null){clearInterval(timer);timer=null}
+ draw()
+}
+choices.forEach((b,i)=>b.onclick=()=>{stop();m=i;s=0;draw()});
+get('prev').onclick=()=>{stop();s=Math.max(0,s-1);draw()};
+get('next').onclick=()=>{stop();takeStep()};
+get('reset').onclick=()=>{stop();s=0;draw()};
+get('play').onclick=()=>{
+ if(timer!==null){stop();return}
+ if(typeof pauseDemo==='function')pauseDemo();
+ if(s===scene()[2])s=0;
+ timer=setInterval(takeStep,2050);
+ draw()
+};
+document.addEventListener('click',e=>{if(!root.contains(e.target)||e.target.closest('a'))stop()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+window.addEventListener('pagehide',stop);
+draw()
+})();
+
+</script>
+</body>
+</html>

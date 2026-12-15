@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174333">
+<title>盈亏问题</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f8f2; --ink: #1e362c; --muted: #4d6657; --green: #215b43;
+  --forest: #174333; --line: #dce6da; --mint: #edf5e9; --gold: #f8de9c;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.65; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #aa5b17; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { width: min(960px, calc(100% - 48px)); margin-inline: auto; }
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: 124px; margin-top: clamp(12px, 3vw, 28px); padding: 20px clamp(18px, 4vw, 36px); background: var(--forest); color: white; border-radius: 24px; }
+.hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -.045em; }
+.hero-art { position: absolute; z-index: -1; right: 7%; width: 32%; opacity: .83; transform: rotate(-8deg); }
+.hero-art i { display: block; height: 17px; margin: 7px 0; border-radius: 4px; background: repeating-linear-gradient(90deg, #87b98b 0 calc(33.33% - 2px), #2c6048 calc(33.33% - 2px) 33.33%); }
+.hero-art i:nth-child(2) { width: 66.66%; background: repeating-linear-gradient(90deg, #a5cd91 0 calc(50% - 2px), #2c6048 calc(50% - 2px) 50%); }
+.hero-art i:nth-child(3) { width: 33.33%; background: var(--gold); }
+.lesson-nav { display: grid; grid-template-columns: repeat(4, max-content); gap: 6px; margin: 15px 0; }
+.lesson-nav a { display: grid; place-items: center; min-height: 44px; padding: 5px 11px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 750; }
+.lesson-nav a:hover { color: var(--forest); background: var(--mint); }
+.step { margin-bottom: 18px; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: white; scroll-margin-top: 14px; }
+.step-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 10px; }
+.step-number { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 10px; background: var(--mint); color: var(--green); font-weight: 800; }
+.step h2 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.62rem); line-height: 1.3; }
+p { margin: 0; }
+.intro, .note { color: var(--muted); }
+.intro { margin-bottom: 12px; }
+.note { margin-top: 10px; font-size: .92rem; }
+.lab { display: grid; gap: 12px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mode-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; border-radius: 13px; background: #f2f5ef; }
+.mode { display: grid; place-items: center; min-height: 44px; padding: 4px; border: 1px solid transparent; border-radius: 9px; font-weight: 750; text-align: center; cursor: pointer; }
+.mode:hover { background: #e4eee1; }
+.mode:has(input:checked) { background: white; border-color: #a9c2ab; color: var(--forest); }
+.mode:has(input:focus-visible) { outline: 3px solid #aa5b17; outline-offset: 2px; }
+.question, .rule { padding: 10px 13px; border-radius: 11px; background: #fff3d6; }
+.board { padding: 14px 16px; border: 1px solid #d9e8d7; border-radius: 16px; background: linear-gradient(#edf6e9, #e8f2e2); }
+.board-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 10px; font-weight: 750; }
+.board-head span { color: var(--muted); font-size: .86rem; }
+.caption { color: #365643; font-size: .93rem; }
+.actions, .answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.primary, .secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 7px 13px; border: 1px solid transparent; border-radius: 11px; font-weight: 750; }
+.primary { background: var(--green); color: white; }
+.primary:hover { background: var(--forest); }
+.primary:disabled { background: #e8eee7; color: #516257; }
+.secondary { background: white; border-color: #b9caba; }
+.secondary:hover { background: var(--mint); }
+details summary { min-height: 44px; padding: 8px 0; color: var(--green); font-weight: 750; cursor: pointer; }
+.explanation { padding: 10px 12px; background: var(--mint); border-radius: 11px; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .94rem; }
+th, td { padding: 8px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { color: #345340; font-size: .88rem; }
+th:first-child { min-width: 3.25em; }
+.transfer .actions, .practice-actions, .transfer form, .transfer .rule { margin-top: 10px; }
+.progress { margin-left: auto; color: var(--green); font-size: .87rem; font-weight: 750; }
+.scene { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 8px 12px; border: 1px solid #d2e4d1; border-radius: 12px; color: #23583d; background: var(--mint); font-weight: 750; }
+.practice-prompt { max-width: 39em; margin-bottom: 12px; font-size: 1.08rem; font-weight: 750; }
+.answer-row label { display: flex; align-items: center; gap: 6px; }
+.answer-row input { width: 84px; min-height: 44px; padding: 7px 9px; border: 1px solid #91a89a; border-radius: 10px; }
+.feedback, .explanation { margin-top: 8px; }
+.feedback:empty { margin: 0; }
+.feedback[data-tone=success] { color: var(--green); font-weight: 750; }
+.feedback[data-tone=error] { color: #963d24; }
+.hints { margin-bottom: 0; padding-left: 34px; }
+.hints li + li { margin-top: 5px; }
+@media (max-width: 520px) {
+  .wrap { width: calc(100% - 24px); }
+  .hero { min-height: 94px; border-radius: 16px; }
+  .hero-art { right: 4%; width: 25%; opacity: .45; }
+  .hero-art i { height: 10px; }
+  .lesson-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 5px 0; }
+  .lesson-nav a { padding-inline: 2px; text-align: center; font-size: .82rem; }
+  .step { padding: 13px; border-radius: 15px; }
+  .board { padding: 10px; }
+  .mode { font-size: .85rem; }
+  th, td { padding-inline: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+.pencils-art i { position: relative; background: #87b98b; margin-left: auto; }
+.pencils-art i:nth-child(2) { background: #a5cd91; }
+.pencils-art i:nth-child(3) { background: var(--gold); }
+.pencils-art i::after { content: ""; position: absolute; left: -9px; top: 0; height: 100%; width: 12px; background: inherit; clip-path: polygon(0 50%,100% 0,100% 100%); }
+
+
+.guided { margin-top: 12px; }
+.pencil-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 32px; margin: 5px 0; }
+.pencil-token { display: block; position: relative; flex: 0 0 16px; width: 16px; height: 29px; border-radius: 3px; }
+.pencil-token.filled, .pencil-token.original { background: #d7a63a; border: 1px solid #89601b; }
+.pencil-token.original { background: #52816a; border-color: #34614b; }
+.pencil-token.filled::before, .pencil-token.original::before { content: ""; position: absolute; inset: auto 0 0; height: 8px; background: #fff1ce; clip-path: polygon(0 0,100% 0,50% 100%); }
+.pencil-token.open { border: 2px dashed #9b6135; background: #fff4de; }
+.pencil-token.old { border: 2px dashed #768279; background: #edf2ec; }
+.pencil-group { display: inline-flex; gap: 4px; align-items: center; padding: 4px; border: 1px solid #adbea8; border-radius: 8px; background: #edf5e9; }
+.pencil-group.box-count { border-color: #d6b473; background: #fff3d6; }
+.spaced { margin-top: 8px; }
+
+.next-step { text-decoration: none; }
+
+.demo-explain { display: grid; gap: 6px; }
+.demo-explain > div { display: flex; align-items: center; gap: 8px; }
+.demo-explain .pencil-token { flex-shrink: 0; }
+#demo-try, #demo-sum { justify-self: start; }
+
+.hands-board { display: grid; grid-template-columns: minmax(7em, 1fr) minmax(0, 3fr); gap: 10px; }
+.lesson-box { align-self: start; padding: 9px; background: #fff3d6; border: 1px solid #d3b275; border-radius: 9px; }
+.lesson-box .pencil-grid { flex-wrap: nowrap; margin-bottom: 0; }
+.demo-table { width: 100%; border-collapse: separate; border-spacing: 0 3px; table-layout: fixed; font-size: .9rem; }
+.demo-table th, .demo-table td { padding: 5px 6px; vertical-align: middle; border: 0; text-align: left; overflow-wrap: anywhere; }
+.demo-table thead th:first-child { width: 24%; }
+.demo-table tbody tr { background: white; }
+.demo-table tbody tr[data-latest=true] { background: #fff3d6; }
+.demo-table tbody tr th { border-radius: 6px 0 0 6px; }
+.demo-table tbody tr td:last-child { border-radius: 0 6px 6px 0; }
+.demo-table .pencil-grid { gap: 5px; margin: 0; min-height: 29px; }
+.demo-table .extra-positions[data-ready=false] { visibility: hidden; }
+.demo-table .extra-positions { border-left: 1px dashed #b9c9b8; }
+@media (max-width: 520px) { .hands-board { grid-template-columns: 1fr; } }
+
+#transfer { border-top: 4px solid #d6b674; }
+.variant-compare { display: grid; gap: 7px; }
+.variant-line { display: grid; grid-template-columns: minmax(9em, 1fr) minmax(0, 2fr); align-items: center; gap: 3px 10px; border: 1px solid #c6ddc7; border-radius: 8px; padding: 8px 10px; background: #ffffffd9; }
+.variant-icons { display: grid; grid-template-columns: repeat(7, minmax(0, 24px)); gap: 3px; align-items: center; min-height: 34px; }
+.variant-icons .pencil-token { justify-self: center; }
+.pencil-token.used { border: 2px dotted #95652a; background: #fff3d6; }
+.variant-icons .pencil-token.open, .variant-icons .pencil-token.used { box-shadow: 0 0 0 2px #f5dfae; }
+.variant-observe { padding: 5px 8px; border-radius: 7px; background: #fff3d6; color: #4c3717; }
+@media (max-width: 520px) {
+  .variant-line { grid-template-columns: 1fr; padding: 6px 8px; }
+  .variant-icons { grid-template-columns: repeat(7, minmax(0, 22px)); }
+}
+.variant-complete { background: #edf5e9; padding: 0 10px; border-radius: 8px; }
+.variant-complete ol { margin: 0 0 9px; padding-left: 1.5em; }
+.variant-complete li + li { margin-top: 4px; }
+/* 方法小结 */
+#method-summary .method-name { margin: 0 0 8px; color: var(--forest); font-size: 1.05rem; }
+#method-summary .method-steps { margin: 0; padding-inline-start: 1.5em; }
+#method-summary .method-steps li + li { margin-top: 5px; }
+#method-summary .method-next { margin-top: 14px; text-decoration: none; }
+#ai-followup summary { min-height: 44px; padding: 8px 0; color: var(--green); font-weight: 750; cursor: pointer; }
+#ai-prompt { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 8px; font: inherit; color: inherit; resize: vertical; }
+
+[hidden]{display:none!important}
+body :is(button,.step-intro,.board-caption,.stat,.rule,.range-label,.lesson-nav a,.feedback,.method-steps,summary,.explanation,.question-meta,.transfer,.formula){font-size:1rem}
+button,summary,input[type=range],.lesson-nav a{min-height:44px}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #176290;outline-offset:3px}
+.step,.lab,.board,.actions,.stat,fieldset,form{min-width:0}
+.step{overflow-wrap:anywhere}
+button,input,textarea{max-width:100%}
+@media(max-width:520px){
+ body .lesson-nav{display:flex;flex-wrap:wrap;gap:2px 6px;justify-content:center}
+ body .lesson-nav a{padding:5px 6px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{min-height:92px;padding-block:16px;margin-top:14px}
+body .lesson-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+body .lesson-nav a{justify-content:center;font-size:16px;padding:6px 2px;line-height:1.25;text-align:center;white-space:normal;color:#285945}
+.lesson-nav a[aria-current=step]{background:#dfeee3;color:#174333}
+body .step{scroll-margin-top:8px}
+body .step h2{line-height:1.35}
+.toSummary,.guideNext,#presets button{display:inline-flex;align-items:center;justify-content:center;font:inherit;line-height:1.35;min-height:44px;font-weight:650;color:#215b43;text-decoration:none;background:white;border:1px solid #afc8b6;border-radius:10px;padding:8px 13px;cursor:pointer}
+#presets button:hover{border-color:#215b43;box-shadow:0 1px 3px #215b4326}
+#presets button[aria-pressed=true],.toSummary,.guideNext{background:#215b43;color:white;border-color:#215b43;opacity:1}
+.toSummary,.guideNext{margin-top:12px;align-self:start;justify-self:start}
+#presets{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:6px}
+#presets button{min-width:52px;flex:1;padding:7px}
+#experiment .settings:has(#presets) .settings-grid{grid-template-columns:1fr;padding:0;background:none}
+#experiment .settings:has(#presets) input{display:none}
+#experiment .settings:has(#presets) output{display:none}
+#experiment .range-label{margin-bottom:6px;font-weight:650}
+#experiment .actions:has(#advance){display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:7px}
+#experiment #advance{font-size:17px;min-height:48px}
+#visual svg{max-height:280px}
+#visual .visual-row strong{font-weight:650}
+#visual.interact{cursor:pointer;border-radius:9px}
+#visual.interact:focus-visible{outline:3px solid #176290}
+#visual.interact:hover{box-shadow:0 0 0 2px #b9d6ba}
+#practice .question{line-height:1.65}
+#practice .answer-row{align-items:center}
+#practice #answerUnit{font-weight:700}
+#practice .quiz-scene#category{background:none;padding:0;margin:4px 0;color:#496959}
+#practice .question-controls{margin-top:6px}
+#practice #feedback,#practice #quiz-feedback{overflow-wrap:anywhere}
+#practice .hint-steps{line-height:1.65}
+#practice .choiceBox{display:flex;flex-wrap:wrap;gap:8px}
+#practice .choiceBox button{flex:1;min-width:64px}
+#practice .choiceBox button[aria-pressed=true]{background:#215b43;color:white}
+#practice .choiceBox button[aria-pressed=true]:disabled{opacity:1}
+@media(max-width:620px){
+body .hero{min-height:66px;padding:12px 14px;border-radius:14px;margin-top:10px}
+body .hero h1{font-size:clamp(22px,6vw,28px);max-width:100%}
+body .lesson-nav{gap:2px;margin:5px 0}
+body .lesson-nav a{font-size:16px;padding-inline:0}
+body .step{padding:13px}
+body .step h2{font-size:20px}
+#experiment .actions:has(#advance){grid-template-columns:1fr 1fr 1fr;gap:6px}
+#experiment #advance{grid-column:1/-1}
+#experiment .lab{gap:8px}
+#experiment .board-head{line-height:1.35}
+#stepMeter{font-size:15px}
+#practice .answer-row #submit{flex:1}
+#practice #answer[type=text]{max-width:86px}
+#practice .answer-row{gap:6px}
+}
+
+
+#experiment>.toSummary:not(.ready):not([hidden]){color:#215b43;background:white;border-color:#a9c6b4}
+#experiment:has(>.toSummary.ready) #advance{background:#fff;color:#215b43;border-color:#a9c6b4}
+#experiment .settings[open] #presets button{flex:1 1 100px}
+#experiment .settings[open] #presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#experiment .settings[open] #presets button{padding:7px 3px}
+#practice .question-controls button,#practice #hint,#practice #quiz-hint{min-height:46px}
+.lab button:not(:disabled):active{box-shadow:inset 0 0 0 2px #eead43}
+#practice .scratch{margin:6px 0;max-width:600px;border-block:1px solid #deebe1}
+.scratch summary{padding:8px 0;cursor:pointer;min-height:44px;font-size:16px;color:#215b43;font-weight:650}
+.scratch canvas{display:block;width:100%;aspect-ratio:1.85;height:auto;touch-action:none;cursor:crosshair;border:1px solid #9fb8ac;border-radius:10px;background:radial-gradient(circle,#d8e1dc 1px,transparent 1.5px) 0 0/18px 18px,#fff}
+.scratch .actions{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
+.scratch .actions button{min-height:44px;padding:6px 10px}
+.scratch .actions span{font-size:16px;color:#496559}
+
+
+body .lesson-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+body .lesson-nav a{white-space:normal;text-align:center;line-height:1.3;min-width:0;padding-inline:2px}
+body .lesson-nav a[aria-current=step]{background:#dceee2}
+.xt-lead{margin:4px 0 12px;font-size:17px;line-height:1.6}
+.xt-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}
+.xt-table th,.xt-table td,.xt-table th:last-child,.xt-table td:last-child{white-space:normal;vertical-align:middle;line-height:1.5;text-align:center;overflow-wrap:anywhere;font-size:16px;padding:9px 6px;border-bottom:1px solid #dce6da}
+.xt-table th{background:#eaf3e9;color:#214935}
+.xt-table tbody tr:nth-child(even){background:#f7f9f5}
+.xt-table td:last-child{color:#215b43;font-weight:700}
+.xt-table tr.gold td{background:#ffefc7}
+#rules .formula{margin:12px 0 2px;font-size:16px}
+.xt-mode,.xt-params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0;padding:4px;background:#f0f4ef;border-radius:13px}
+.xt-params{grid-template-columns:repeat(4,minmax(0,1fr))}
+.xt-params button,.xt-mode button{font:inherit;cursor:pointer;font-size:16px;line-height:1.36;font-weight:650;color:#215b43;border-radius:10px;min-height:44px;background:#fff;border:1px solid #bdd3c3;padding:6px 4px}
+.xt-mode button[aria-pressed=true],.xt-params button[aria-pressed=true]{color:white;background:#215b43;border-color:#215b43}
+.xt-params button:hover,.xt-mode button:hover{box-shadow:inset 0 0 0 2px #96c9ad}
+.xt-params-title{font-size:16px;font-weight:650;color:#345c48;margin:0 0 5px}
+#extension .board{margin:12px 0;background:#f4f9f3;min-width:0}
+#extension .xt-question{margin:0 0 8px;font-weight:650;font-size:17px}
+#xt-view{max-width:540px;margin:10px auto}
+#xt-view svg{width:100%;height:auto;display:block;max-width:370px;margin:auto}
+#xt-view .xt-table td{background:white}
+#xt-view .xt-table tr.gold td{background:#ffe7ac}
+#xt-caption{margin:6px 0 0;min-height:1.6em;line-height:1.55;font-size:16px}
+#extension .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#extension button{font-size:16px;min-height:44px;cursor:pointer}
+#extension .actions button:disabled{opacity:.55;cursor:default}
+#xt-rule{display:block;margin:12px 0 0;line-height:1.6;background:#fff3d6;font-size:16px;padding:12px;border-radius:10px}
+#xt-rule[hidden]{display:none}
+.xt-progress{margin-left:auto;color:#3c604b;font-variant-numeric:tabular-nums}
+.xt-rack{display:grid;grid-template-columns:repeat(var(--cols),1fr);max-width:min(100%,calc(var(--cols)*52px));margin:6px auto;gap:3px}
+.xt-rack span{background:white;display:grid;place-items:center;box-sizing:border-box;border-radius:5px;border:1px solid #b6ccbb;min-height:30px;min-width:0;line-height:1.3;text-align:center;font-weight:650;padding-block:4px}
+.xt-rack span.green{background:#9dd2b1;border-color:#518e68}
+.xt-rack span.blue{background:#afd9ed;border-color:#5188a4}
+.xt-rack span.gold{background:#ffdc88;border-color:#b4872d}
+.xt-rack span.edge{border:2px dashed #995024}
+.xt-rack span.gone{visibility:hidden}
+.xt-bars{display:grid;grid-template-columns:4em 1fr 2em;align-items:center;gap:5px;min-height:36px}
+.xt-bars span{background:#e1e9e2;border-radius:5px;overflow:hidden}
+.xt-bars i{display:block;height:22px;background:#74b891;border-radius:4px}
+.xt-bars:nth-child(2n) i{background:#8cbfd3}
+.xt-pile{display:flex;align-items:center;gap:6px;margin:12px 0;flex-wrap:nowrap}
+.xt-pile i{width:22px;min-width:0;aspect-ratio:1;border-radius:50%;background:#97cba9;border:1px solid #50795f}
+.xt-pile:nth-child(even) i{background:#afd9ed}
+.xt-eq{font-size:clamp(18px,4vw,25px);text-align:center;font-weight:750;padding:14px 4px;color:#215b43}
+.xt-group{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0;justify-content:center}
+.xt-group b{border:1px solid #719e84;background:#d4eddb;padding:3px 5px;border-radius:7px;color:#215b43}
+.xt-square .xt-rack{gap:1px}
+.xt-square .xt-rack span{aspect-ratio:1;border-radius:0;min-height:0;padding:0}
+.xt-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:#215b43;border:1px solid #b8cdbd;border-radius:11px;padding:8px 12px;margin-top:12px}
+.xt-link:hover{background:#eaf3e9}
+#method-summary .xt-method,#method .xt-method{margin:10px 0 0;color:#345743;font-size:16px}
+@media(max-width:620px){
+ body .lesson-nav a{font-size:16px;line-height:1.3;padding:6px 0}
+ body .lesson-nav{gap:2px}
+ .xt-table td,.xt-table th,.xt-table th:last-child,.xt-table td:last-child{padding:8px 3px}
+ .xt-params.long{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #extension .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #extension .actions button{padding:7px 3px}
+ #extension .actions .xt-progress{margin:0;text-align:center}
+ #xt-next{grid-column:1/-1}
+}
+@media(max-width:400px){body .lesson-nav a{word-break:keep-all;overflow-wrap:anywhere}body .lesson-nav a span{display:block}body .lesson-nav a{flex-direction:column}}
+
+
+.xt-rack span.both{background:linear-gradient(90deg,#9dd2b1 33.33%,#afd9ed 33.33%)}
+
+#xt-view.fixed-size .xt-rack{max-width:calc(var(--cols)*6.25%);gap:0}
+#xt-view.fixed-size{display:grid;align-items:center;min-height:clamp(76px,19vw,142px)}
+#xt-view.fixed-size .xt-rack{width:100%}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+<header class="hero">
+  <h1>盈亏问题</h1>
+  <div class="hero-art pencils-art" aria-hidden="true"><i></i><i></i><i></i></div>
+</header>
+<nav class="lesson-nav" aria-label="学习步骤"><a href="#experiment"><span>动手</span><span>探索</span></a><a href="#rules"><span>发现</span><span>规律</span></a><a href="#transfer"><span>拓展</span><span>应用</span></a><a href="#method-summary"><span>方法</span><span>小结</span></a><a href="#practice"><span>闯关</span><span>练习</span></a></nav>
+<section class="step" id="experiment" aria-labelledby="lab-title">
+  <div class="step-head"><span class="step-number" aria-hidden="true">1</span><h2 id="lab-title">先看铅笔是怎么分的</h2></div>
+  <p class="question">老师先给每位同学发了 <strong>2 支</strong>铅笔。盒里还剩 <strong>3 支</strong>。如果每人想要 <strong>4 支</strong>，够发吗？</p>
+  <div class="lab guided">
+    <div class="board hands-board">
+      <div class="lesson-box">
+        <strong>盒里还剩 <span id="demo-box-count">3</span> 支</strong>
+        <div class="pencil-grid" id="demo-box" aria-hidden="true"></div>
+      </div>
+      <table class="demo-table">
+        <caption class="sr-only">四位同学的铅笔分配表</caption>
+        <thead><tr><th scope="col">同学</th><th scope="col">手里已有 2 支</th><th scope="col" id="demo-extra-heading">还要再给 2 支</th></tr></thead>
+        <tbody id="demo-hands"></tbody>
+      </table>
+    </div>
+    <p class="caption" id="demo-note" role="status">左边是已经发到手里的铅笔。想让每人有 4 支，还要给每人留出 2 个位置。</p>
+    <div class="actions">
+      <button class="primary" id="demo-deal" type="button">给每人留出 2 个位置</button>
+      <button class="secondary" id="demo-reset" type="button" hidden>重新分</button>
+    </div>
+    <div class="explanation demo-explain" id="demo-explain" hidden>
+      <div><span class="pencil-token filled" aria-hidden="true"></span><p><strong>这 3 支发出去了</strong>，来自盒里剩下的铅笔。</p></div>
+      <div><span class="pencil-token open" aria-hidden="true"></span><p><strong>这 5 格还空着</strong>，要再找 5 支才能补满。</p></div>
+      <p>大家一共想多拿几支？数一数<strong>黄色铅笔</strong>和<strong>空格</strong>，它们都是每人再拿 2 支时新加的位置。</p>
+    </div>
+    <button class="primary" id="demo-sum" type="button" hidden>数一数一共要多拿几支</button>
+    <p class="rule" id="demo-sum-result" hidden><strong>3 ＋ 5 ＝ 8 支。</strong> 每人多要 2 支，数一数图上 8 个新位置，一共是 4 位同学的。</p>
+    <button class="primary" id="demo-try" type="button" hidden>这次不告诉你有几个人</button>
+  </div>
+</section>
+<section class="step" id="guided-try" aria-labelledby="guided-title" hidden>
+  <div class="step-head"><span class="step-number" aria-hidden="true">2</span><h2 id="guided-title" tabindex="-1">人数没告诉你，怎么算？</h2></div>
+  <p class="question">另一组同学，每人分 <strong>2 支</strong>还剩 <strong>4 支</strong>。改成每人分 <strong>4 支</strong>还缺 <strong>8 支</strong>。有几位同学？原来有多少支铅笔？</p>
+  <div class="lab guided">
+    <p>想想刚才的图。每人想多拿 <strong>2 支</strong>。盒里剩的 <strong>4 支</strong>发完后，还要找 <strong>8 支</strong>。</p>
+    <p class="rule" id="try-total" hidden><strong>大家一共想多拿 4 ＋ 8 ＝ 12 支。</strong><br>每人多拿 2 支。把 12 支每 2 支圈一组，一组就代表一个人。</p>
+    <div class="board" id="try-people" hidden>
+      <strong>数一数，能圈出几组？</strong>
+      <div class="pencil-grid" id="try-groups" role="img" aria-label="12个位置，每2个圈成一组，共6组"></div>
+      <p class="caption"><strong>12 ÷ 2 ＝ 6 人。</strong> 知道人数后，回到「每人分 2 支」。</p>
+    </div>
+    <div class="rule" id="try-stock" hidden>
+      <p>6 人每人拿了 2 支，盒里还剩 4 支。<br><strong>6 × 2 ＋ 4 ＝ 16 支。</strong></p>
+      <p class="spaced">用另一种分法检查：6 人每人要 4 支，共要 24 支。手头只有 16 支，正好缺 8 支。</p>
+    </div>
+    <div class="actions">
+      <button class="primary" id="try-next" type="button">看看大家一共要多拿几支</button>
+      <a class="primary next-step" id="try-continue" href="#rules" hidden>发现规律</a>
+    </div>
+  </div>
+</section>
+<section class="step" id="rules" aria-labelledby="rules-title"><div class="step-head"><h2 id="rules-title">发现规律</h2></div><p class="xt-lead">每人从 2 支增加到 4 支。人数不同，大家一共要多拿多少支？</p><table class="xt-table" aria-label="对照几种情况"><thead><tr><th>人数</th><th>每人多拿</th><th>一共多拿</th></tr></thead><tbody><tr><td>4 人</td><td>2 支</td><td>8 支</td></tr><tr><td>6 人</td><td>2 支</td><td>12 支</td></tr></tbody></table><p class="formula">盒里剩下的和后来缺的，合起来就是大家多要的。除以每个人多拿的支数，就知道有几人。</p><a class="xt-link" href="#transfer">换个分法 ↓</a></section><section class="step" id="transfer" aria-labelledby="transfer-title">
+  <div class="step-head"><span class="step-number" aria-hidden="true">3</span><h2 id="transfer-title">拓展：换个条件，还要多发几支？</h2></div>
+  <p class="intro">两次分法用的是同一批铅笔，分给同一组同学。每人多拿一些，整组需要的铅笔也会增加。先上下对着看，找出大家一共要多拿几支。</p>
+  <div class="lab">
+    <fieldset class="mode-group" id="variants">
+      <legend class="sr-only">选择分配情形</legend>
+      <label class="mode"><input class="sr-only" type="radio" name="case" value="exact" checked>一次刚好</label>
+      <label class="mode"><input class="sr-only" type="radio" name="case" value="surplus">两次都余</label>
+      <label class="mode"><input class="sr-only" type="radio" name="case" value="shortage">两次都缺</label>
+    </fieldset>
+    <p class="caption" id="variant-task"></p>
+    <p class="question" id="variant-question"></p>
+    <div class="board variant-compare" id="variant-board">
+      <div class="board-head"><strong id="variant-compare-title">对照铅笔盒</strong><span>上下对着看</span></div>
+      <div class="variant-line">
+        <div><strong id="variant-source-title"></strong><p id="variant-source-label" class="caption"></p></div>
+        <div class="variant-icons" id="variant-source" aria-hidden="true"></div>
+      </div>
+      <div class="variant-line">
+        <div><strong id="variant-target-title"></strong><p id="variant-target-label" class="caption"></p></div>
+        <div class="variant-icons" id="variant-target" aria-hidden="true"></div>
+      </div>
+      <p class="caption variant-observe" id="variant-observe" role="status" hidden></p>
+    </div>
+    <div class="actions"><button class="primary" id="variant-next" type="button"></button><button class="secondary" id="variant-reset" type="button" hidden>重来</button></div>
+    <form class="answer-row" id="variant-form" hidden>
+      <label for="variant-answer">整组多需要 <input id="variant-answer" type="text" inputmode="numeric" autocomplete="off"> 支</label>
+      <button class="primary" type="submit">检查</button>
+    </form>
+    <p class="feedback" id="variant-feedback" role="status"></p>
+    <p class="rule" id="variant-solution" hidden></p>
+    <details class="variant-complete" id="variant-complete" hidden>
+      <summary>知道多要几支了，接着求人数和铅笔总数</summary>
+      <ol id="variant-steps"></ol>
+    </details>
+    <div class="actions" id="variant-followup" hidden>
+      <button class="secondary" id="variant-advance" type="button"></button>
+      
+    </div>
+  </div>
+<a id="variant-practice" class="toSummary" href="#method-summary" hidden>回顾方法 →</a></section>
+  <section class="step" id="method-summary" aria-labelledby="method-summary-title">
+    <div class="step-head"><h2 id="method-summary-title">方法小结</h2></div>
+    <h3 class="method-name">对比分法，先求人数</h3>
+    <ol class="method-steps">
+      <li>先算每人多分多少，再算全组多需要多少。一余一缺就相加，两次都余或都缺就相减，刚好分完按 0 算。</li>
+      <li>用全组多需要的量 ÷ 每人多分的量，求出人数。</li>
+      <li>用人数 × 每人分的量，有剩就加上余数，不够就减去缺数。</li>
+    </ol>
+    <a class="primary method-next" href="#practice">去独立闯关 →</a>
+  </section>
+
+  <section class="step" id="practice" aria-labelledby="practice-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">4</span><h2 id="practice-title" tabindex="-1">独立闯关</h2><span class="progress" id="quiz-progress"></span></div>
+    <div id="quiz-panel">
+      <p class="scene" id="quiz-scene"><span id="quiz-context"></span></p>
+      <p class="practice-prompt" id="quiz-question"></p>
+      <form class="answer-row" id="quiz-form">
+        <label for="quiz-first"><span id="quiz-first-label"></span><input type="text" inputmode="numeric" id="quiz-first" autocomplete="off" aria-describedby="quiz-question"><span class="quiz-unit"></span></label>
+        <label for="quiz-second"><span id="quiz-second-label"></span><input type="text" inputmode="numeric" id="quiz-second" autocomplete="off" aria-describedby="quiz-question"><span class="quiz-unit"></span></label>
+        <button class="primary" id="quiz-check" type="submit">检查答案</button>
+      </form>
+      <p class="feedback" id="quiz-feedback" role="status"></p>
+      <ol class="hints explanation" id="quiz-hints" hidden></ol>
+      <p class="explanation" id="quiz-explanation" hidden></p>
+      <div class="actions practice-actions">
+        <button class="secondary" type="button" id="quiz-hint">给我一点提示</button>
+        <button class="secondary" type="button" id="quiz-next" hidden>下一题</button>
+      </div>
+    </div>
+    <div id="quiz-summary" hidden>
+      <p class="intro" id="quiz-result" tabindex="-1"></p>
+      <button class="secondary" type="button" id="quiz-restart">从第 1 题再练</button>
+    </div>
+  </section>
+  <section class="step" id="ai-followup" aria-labelledby="ai-followup-title">
+    <details>
+      <summary id="ai-followup-title">发给 AI，自由追问</summary>
+      <p>复制提示词，粘贴到你常用的 AI 对话里。你也可以接着发一道自己卡住的题。</p>
+      <textarea id="ai-prompt" aria-label="AI 追问提示词" rows="8" readonly>请当我的小学四年级数学老师，用分铅笔的图陪我学盈亏问题。每次只问我一个问题，等我回答。请先用我能看见的同学和铅笔，再带我算题。
+
+先画 4 位同学，每人手里已经有 2 支铅笔，盒里还剩 3 支。现在每人还想再拿 2 支。先在每位同学右边画出 2 个空位。把盒里 3 支逐支发给前三位同学后，看看右边还空着几个位置，问我大家一共想多拿几支。接着换一组人数未知的同学：每人分 2 支剩 4 支，分 4 支缺 8 支。带我自己先把发出去的 4 支和还要找的 8 支合起来，再每 2 支圈一组求人数。最后回到第一次分法算原有的铅笔，并用另一次验算。
+
+我能做出后，再换成一次刚好、两次都余、两次都缺。把少分和多分后的铅笔或空位按上下两排画出来，再让我找出哪些被用掉、哪些空位是后来才增加的。我卡住时先给一个看图的提示。我主动要求时再讲完整解法。我也可以发来一道自己的题。</textarea>
+      <div class="actions">
+        <button class="secondary" id="copy-ai-prompt" type="button" hidden>复制提示词</button>
+        <span id="ai-copy-status" role="status"></span>
+      </div>
+    </details>
+  </section>
+  
+  </main>
+</div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+
+function tokens(count, kind) {
+  return Array.from({length: count}, () => {
+    const item = document.createElement("span");
+    item.className = "pencil-token " + kind;
+    return item;
+  });
+}
+
+function group(items, box = false) {
+  const wrapper = document.createElement("span");
+  wrapper.className = box ? "pencil-group box-count" : "pencil-group";
+  wrapper.append(...items);
+  return wrapper;
+}
+
+function animatePencil(item, start, delay = 0) {
+  if (!item.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const end = item.getBoundingClientRect();
+  item.animate([
+    {transform: "translate(" + (start.left - end.left) + "px," + (start.top - end.top) + "px)", zIndex: 2},
+    {transform: "translate(0,0)", zIndex: 2}
+  ], {duration: 420, delay, easing: "ease-out", fill: "backwards"});
+}
+
+
+const students = ["小安", "小雨", "小禾", "小乐"];
+let slotsReady = false;
+let handedOut = 0;
+let tryStep = 0;
+
+const demoRows = students.map((name) => {
+  const row = document.createElement("tr");
+  const label = document.createElement("th");
+  label.scope = "row";
+  label.textContent = name;
+  const original = document.createElement("td");
+  original.setAttribute("aria-label", "手里已有 2 支");
+  const originalPencils = document.createElement("div");
+  originalPencils.className = "pencil-grid";
+  originalPencils.setAttribute("aria-hidden", "true");
+  originalPencils.append(...tokens(2, "original"));
+  original.append(originalPencils);
+  const extra = document.createElement("td");
+  extra.className = "extra-positions";
+  const slots = document.createElement("div");
+  slots.className = "pencil-grid";
+  slots.setAttribute("aria-hidden", "true");
+  const icons = tokens(2, "open");
+  slots.append(...icons);
+  extra.append(slots);
+  row.append(label, original, extra);
+  $("demo-hands").append(row);
+  return {row, extra, firstSlot: icons[0]};
+});
+
+function renderDemonstration() {
+  const left = 3 - handedOut;
+  $("demo-box-count").textContent = left;
+  $("demo-box").replaceChildren(...tokens(left, "filled"));
+  $("demo-extra-heading").textContent = slotsReady ? "每人要补的 2 支" : "接下来要发";
+  for (const [index, {row, extra, firstSlot}] of demoRows.entries()) {
+    const filled = index < handedOut;
+    row.dataset.latest = index === handedOut - 1;
+    extra.dataset.ready = slotsReady;
+    extra.setAttribute("aria-label", filled ? "又拿到 1 支，还空 1 格" : "还空 2 格");
+    firstSlot.className = filled ? "pencil-token filled" : "pencil-token open";
+  }
+
+  if (!slotsReady) {
+    $("demo-note").textContent = "已经发到手里的铅笔留在左边。接下来只看每个人还要拿的 2 支。";
+  } else if (handedOut === 0) {
+    $("demo-note").textContent = "每人右边有 2 个空格，一个空格放一支。可以先用盒里的 3 支来填。";
+  } else if (left > 0) {
+    $("demo-note").textContent = "刚给" + students[handedOut - 1] + "发了 1 支。盒里还有 " + left + " 支，继续发。";
+  } else {
+    $("demo-note").textContent = "盒里的铅笔都发出去了。右边补上了 3 支，还空着 5 格，也就是还缺 5 支。";
+  }
+  $("demo-deal").textContent = slotsReady && left > 0 ? "发 1 支给" + students[handedOut] : "给每人留出 2 个位置";
+  $("demo-deal").hidden = left === 0;
+  $("demo-reset").hidden = !slotsReady;
+  $("demo-explain").hidden = left > 0;
+  $("demo-sum").hidden = left > 0;
+  $("demo-sum-result").hidden = true;
+  $("demo-try").hidden = true;
+}
+
+$("demo-deal").addEventListener("click", () => {
+  if (!slotsReady) {
+    slotsReady = true;
+    renderDemonstration();
+    return;
+  }
+  if (handedOut >= 3) return;
+  const start = $("demo-box").children[0].getBoundingClientRect();
+  const recipient = demoRows[handedOut];
+  handedOut++;
+  renderDemonstration();
+  animatePencil(recipient.firstSlot, start);
+  if (handedOut === 3) $("demo-sum").focus({preventScroll:true});
+});
+
+$("demo-sum").addEventListener("click", () => {
+  $("demo-sum").hidden = true;
+  $("demo-sum-result").hidden = false;
+  $("demo-try").hidden = false;
+  $("demo-try").focus({preventScroll:true});
+});
+$("demo-reset").addEventListener("click", () => {
+  slotsReady = false;
+  handedOut = 0;
+  $("guided-try").hidden = true;
+  tryStep = 0;
+  renderTry();
+  renderDemonstration();
+  $("demo-deal").focus();
+});
+
+function renderTry() {
+  $("try-total").hidden = tryStep < 1;
+  $("try-people").hidden = tryStep < 2;
+  $("try-stock").hidden = tryStep < 3;
+  $("try-next").hidden = tryStep === 3;
+  $("try-next").textContent = ["看看大家一共要多拿几支", "每 2 支圈成一组", "算原来有多少支"][tryStep] || "";
+  $("try-continue").hidden = tryStep < 3;
+}
+$("demo-try").addEventListener("click", () => {
+  $("guided-try").hidden = false;
+  $("guided-title").focus();
+});
+$("try-next").addEventListener("click", () => {
+  tryStep++;
+  renderTry();
+  if (tryStep === 3) $("try-continue").focus({preventScroll:true});
+});
+const tryPencils = [...tokens(4, "filled"), ...tokens(8, "open")];
+for (let index = 0; index < tryPencils.length; index += 2) {
+  $("try-groups").append(group(tryPencils.slice(index, index + 2)));
+}
+
+const variants = {
+  surplus: {
+    low: 2, high: 3, before: 7, after: 2,
+    solution: "少分时已经发到手里的铅笔照旧。多分时，盒里剩的 7 支变成 2 支，少掉的 7 − 2 ＝ 5 支都发给了同学。这 5 支就是整组多要的。",
+    hint: "看铅笔盒。原来有 7 支，留下 2 支，想想有几支被移走。",
+    task: "自己算一算：这次补完盒里还有铅笔。先动手，看盒里少了多少。"
+  },
+  shortage: {
+    low: 2, high: 3, before: -2, after: -6,
+    solution: "少分时铅笔就已经用完了，还缺 2 支。每人多要一些，实际的铅笔数没变，多要的都成了新空格。现在缺 6 支，减掉原先缺的 2 支，6 − 2 ＝ 4 支就是整组多要的。",
+    hint: "少分时已经缺 2 支。多分后共缺 6 支，找一找新增加的部分。",
+    task: "先试着算：两个方案都缺铅笔。看题目的两个缺口，想想哪一部分是后来才增加的。"
+  },
+  exact: {
+    low: 2, high: 4, before: 6, after: 0,
+    solution: "少分时已经发到手里的铅笔照旧。盒里剩的 6 支全部发出去，多分后正好剩 0 支。所以整组多要 6 − 0 ＝ 6 支。",
+    task: "刚才盒里的铅笔还不够发。来看看正好够发时的样子。"
+  }
+};
+let variantName = "exact";
+let variantShown = false;
+let variantSolved = false;
+
+function balanceLabel(amount) {
+  return amount === 0 ? "刚好分完" : (amount > 0 ? "还剩 " : "还缺 ") + Math.abs(amount) + " 支";
+}
+
+function renderVariantSteps({low, high, before, after}) {
+  const extra = before - after;
+  const each = high - low;
+  const people = extra / each;
+  const demand = low * people;
+  const total = demand + before;
+  const more = high * people;
+  const operator = before < 0 ? " − " : " ＋ ";
+  const countReason = before < 0 ? "少分时计划要 " + demand + " 支，实际少了 " + (-before) + " 支。"
+    : "少分时发到手里 " + demand + " 支，盒里还剩 " + before + " 支。";
+  const check = after < 0 ? more + " − " + total + " ＝ " + (-after) + "，正好是题目说缺的数量。"
+    : after === 0 ? "实际也有 " + total + " 支，所以刚好够。"
+    : total + " − " + more + " ＝ " + after + "，正好是题目说剩的数量。";
+  const entries = [
+    "求人数：每人多要 " + high + " − " + low + " ＝ " + each + " 支；整组多要 " + extra + " 支，所以 " + extra + " ÷ " + each + " ＝ " + people + "（人）。",
+    "求铅笔总数：" + countReason + low + " × " + people + operator + Math.abs(before) + " ＝ " + total + "（支）。",
+    "用多分的办法检查：" + high + " × " + people + " ＝ " + more + "，表示多分时一共要 " + more + " 支。" + check
+  ];
+  $("variant-steps").replaceChildren(...entries.map((text) => {
+    const step = document.createElement("li");
+    step.textContent = text;
+    return step;
+  }));
+}
+
+function renderVariant() {
+  const {low, high, before, after, solution} = variants[variantName];
+  const shortage = before < 0;
+  const delta = before - after;
+  $("variant-task").textContent = variants[variantName].task;
+  $("variant-question").textContent = "给同一组同学分铅笔。每人分 " + low + " 支，" + balanceLabel(before) + "；每人分 " + high + " 支，" + balanceLabel(after) + "。";
+  $("variant-compare-title").textContent = shortage ? "对照两次的空格" : "对照两次剩在盒里的铅笔";
+  $("variant-source-title").textContent = "少分时 · 每人 " + low + " 支";
+  $("variant-source-label").textContent = balanceLabel(before);
+  $("variant-target-title").textContent = "多分时 · 每人 " + high + " 支";
+  $("variant-target-label").textContent = variantShown ? balanceLabel(after) : "点下方按钮，看看结果。";
+
+  const first = $("variant-source");
+  const second = $("variant-target");
+  if (shortage) {
+    first.replaceChildren(...tokens(-before, "old"));
+    second.replaceChildren(...(variantShown ? [...tokens(-before, "old"), ...tokens(delta, "open")] : []));
+  } else {
+    first.replaceChildren(...(variantShown
+      ? [...tokens(after, "original"), ...tokens(delta, "filled")]
+      : tokens(before, "original")));
+    second.replaceChildren(...(variantShown ? [...tokens(after, "original"), ...tokens(delta, "used")] : []));
+  }
+  $("variant-observe").hidden = !variantShown;
+  $("variant-observe").textContent = shortage ? "上下都有的灰色空格，少分时就缺。只数下面新出现的黄色空格。"
+    : after === 0 ? "下面一支也没剩。上面的黄色铅笔都用掉了。"
+    : "上下都有的绿色铅笔还留在盒里。上面的黄色铅笔用掉了，下面对应的位置就空了。";
+  $("variant-next").textContent = shortage ? "看两次缺了几格" : "对照多分后盒里剩多少";
+  $("variant-next").hidden = variantShown;
+  $("variant-reset").hidden = !variantShown;
+  $("variant-form").hidden = variantName === "exact" || (!shortage && !variantShown);
+  $("variant-solution").textContent = solution;
+  $("variant-solution").hidden = !variantSolved;
+  $("variant-complete").hidden = !variantSolved;
+  if (variantSolved) renderVariantSteps(variants[variantName]);
+  $("variant-followup").hidden = !variantSolved;
+  $("variant-advance").hidden = shortage;
+  $("variant-advance").textContent = variantName === "exact" ? "试试两次都余" : "试试两次都缺";
+  $("variant-practice").hidden = !shortage;
+}
+
+function resetVariant() {
+  variantShown = false;
+  variantSolved = false;
+  $("variant-complete").open = false;
+  $("variant-answer").value = "";
+  feedback("variant-feedback");
+  renderVariant();
+}
+
+$("variants").addEventListener("change", (event) => {
+  variantName = event.target.value;
+  resetVariant();
+});
+$("variant-next").addEventListener("click", () => {
+  variantShown = true;
+  if (variantName === "exact") variantSolved = true;
+  renderVariant();
+  $(variantName === "exact" ? "variant-advance" : "variant-answer").focus({preventScroll: true});
+});
+$("variant-advance").addEventListener("click", () => {
+  variantName = variantName === "exact" ? "surplus" : "shortage";
+  const option = $("variants").querySelector('input[value="' + variantName + '"]');
+  option.checked = true;
+  resetVariant();
+  option.focus();
+});
+$("variant-reset").addEventListener("click", () => {
+  resetVariant();
+  $("variant-next").focus();
+});
+$("variant-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if ($("variant-form").hidden) return;
+  const {before, after, hint} = variants[variantName];
+  const answer = readNumber($("variant-answer"));
+  variantSolved = answer === before - after;
+  if (variantSolved) variantShown = true;
+  feedback("variant-feedback", variantSolved ? "答对了。" : answer === null ? "请填一个整数。" : hint, variantSolved ? "success" : "error");
+  renderVariant();
+  if (variantSolved) $(variantName === "shortage" ? "variant-practice" : "variant-advance").focus({preventScroll: true});
+});
+
+const questions = [
+  {context: "春游分橘子", units: ["人", "个"], labels: ["同学", "橘子"], answers: [7, 33],
+    prompt: "同一袋橘子分给同一组同学。每人分 4 个，还剩 5 个；每人分 6 个，还缺 9 个。有几位同学？原有多少个橘子？",
+    hints: ["从每人 4 个变成 6 个，先用掉剩的 5 个，然后还要补 9 个。", "计划用量一共多了 5 ＋ 9 个，每人多分 6 − 4 个。用总差除以每人分配量的差。"],
+    explanation: "人数（5 ＋ 9）÷（6 − 4）＝ 7（人）。原有 4 × 7 ＋ 5 ＝ 33（个）。验算：6 × 7 − 33 ＝ 9（个）。"},
+  {context: "给花坛种花", units: ["个", "株"], labels: ["花坛", "花苗"], answers: [6, 30],
+    prompt: "把一批花苗种到同一批花坛里。每个花坛种 5 株，刚好种完；每个花坛种 8 株，还缺 18 株。有几个花坛？一共有多少株花苗？",
+    hints: ["刚好种完时，缺少数是 0。每个花坛多种时，增加的用量全部变成缺口。", "每个花坛多需要 8 − 5 株，用 18 ÷（8 − 5）求花坛数。"],
+    explanation: "花坛 18 ÷（8 − 5）＝ 6（个）。花苗 5 × 6 ＝ 30（株）。验算：8 × 6 − 30 ＝ 18（株）。"},
+  {context: "整理图书", units: ["个", "本"], labels: ["箱子", "图书"], answers: [6, 59],
+    prompt: "一批图书用同样数量的箱子装。每箱装 7 本，还剩 17 本；每箱装 9 本，还剩 5 本。有几个箱子？一共有多少本图书？",
+    hints: ["每箱多装 2 本后，箱外的书变少了。想想一共少了几本。", "箱外少的 17 − 5 本都进了箱子。用 12 ÷ 2 求箱子数。"],
+    explanation: "箱子（17 − 5）÷（9 − 7）＝ 6（个）。图书 9 × 6 ＋ 5 ＝ 59（本）。验算：59 − 7 × 6 ＝ 17（本）。"},
+  {context: "礼品袋装徽章", units: ["个", "枚"], labels: ["礼品袋", "徽章"], answers: [5, 27],
+    prompt: "给同一批礼品袋装徽章。每袋装 6 枚，缺 3 枚；每袋装 9 枚，缺 18 枚。有几个礼品袋？原有多少枚徽章？",
+    hints: ["现有徽章数相同。每袋多装后，看看缺口增加了多少。", "新增加的缺口是 18 − 3 枚，每袋多需要 9 − 6 枚。"],
+    explanation: "礼品袋（18 − 3）÷（9 − 6）＝ 5（个）。原有 6 × 5 − 3 ＝ 27（枚）。验算：9 × 5 − 27 ＝ 18（枚）。"},
+  {context:"分贴纸",units:["人","张"],labels:["小朋友","贴纸"],answers:[8,36],prompt:"把同一叠贴纸分给同一组小朋友，每人3张还剩12张，每人5张还缺4张。小朋友有几人？贴纸有几张？",hints:["从剩12张到缺4张，一共要多用多少张？","每人多分5－3张，把总共多用的张数平均分。"],explanation:"人数是（12＋4）÷（5－3）＝8（人）。贴纸有3×8＋12＝36（张）。验算，5×8－36＝4（张）。"}
+];
+
+function readNumber(input) {
+  const value = input.value.trim().replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xFF10));
+  return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
+}
+function feedback(id, message = "", tone = "") {
+  $(id).textContent = message;
+  $(id).dataset.tone = tone;
+}
+
+const quiz = {index: 0, hint: 0, correct: 0, locked: false};
+const inputs = [$("quiz-first"), $("quiz-second")];
+
+function renderQuestion(moveFocus = false) {
+  const question = questions[quiz.index];
+  quiz.hint = 0;
+  quiz.locked = false;
+  $("quiz-progress").textContent = "第 " + (quiz.index + 1) + " / " + questions.length + " 题";
+  $("quiz-context").textContent = question.context;
+  $("quiz-question").textContent = question.prompt;
+  $("quiz-first-label").textContent = question.labels[0];
+  $("quiz-second-label").textContent = question.labels[1];
+  document.querySelectorAll(".quiz-unit").forEach((unit, index) => { unit.textContent = question.units[index]; });
+  inputs.forEach((input) => { input.value = ""; input.readOnly = false; });
+  $("quiz-check").disabled = false;
+  $("quiz-hint").hidden = false;
+  $("quiz-hint").textContent = "给我一点提示";
+  $("quiz-hints").replaceChildren();
+  $("quiz-hints").hidden = true;
+  $("quiz-explanation").hidden = true;
+  $("quiz-next").hidden = true;
+  $("quiz-next").textContent = quiz.index + 1 === questions.length ? "查看闯关结果" : "下一题";
+  feedback("quiz-feedback");
+  if (moveFocus) $("practice-title").focus();
+}
+
+function finishQuestion(correct) {
+  quiz.locked = true;
+  if (correct) quiz.correct++;
+  $("quiz-explanation").textContent = questions[quiz.index].explanation;
+  $("quiz-explanation").hidden = false;
+  $("quiz-check").disabled = true;
+  $("quiz-hint").hidden = true;
+  $("quiz-next").hidden = false;
+  inputs.forEach((input) => { input.readOnly = true; });
+  feedback("quiz-feedback", correct ? "答对了！试着用题目里的两个条件验算。" : "看完解析后，说说你会先求哪一个量。", correct ? "success" : "");
+  $("quiz-next").focus({preventScroll: true});
+}
+
+$("quiz-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (quiz.locked) return;
+  const answers = inputs.map(readNumber);
+  const missing = answers.indexOf(null);
+  if (missing >= 0) {
+    feedback("quiz-feedback", "请在两个空里各填一个整数。", "error");
+    inputs[missing].focus();
+    return;
+  }
+  const expected = questions[quiz.index].answers;
+  if (answers.every((answer, index) => answer === expected[index])) {
+    finishQuestion(true);
+    return;
+  }
+  if(!quiz.hint) $("quiz-hint").click();
+  const reversed = answers[0] === expected[1] && answers[1] === expected[0];
+  feedback("quiz-feedback", reversed ? "两个数都找到了，看看它们分别对应谁。" : "再试一次。先验算这两个数是否同时满足题里的两个条件。", "error");
+});
+$("quiz-hint").addEventListener("click", () => {
+  const {hints} = questions[quiz.index];
+  if (quiz.hint === hints.length) {
+    finishQuestion(false);
+    return;
+  }
+  const item = document.createElement("li");
+  item.textContent = hints[quiz.hint++];
+  $("quiz-hints").hidden = false;
+  $("quiz-hints").append(item);
+  $("quiz-hint").textContent = quiz.hint === hints.length ? "看完整解析" : "再给一个提示";
+});
+$("quiz-next").addEventListener("click", () => {
+  if (!quiz.locked) return;
+  if (quiz.index + 1 < questions.length) {
+    quiz.index++;
+    renderQuestion(true);
+    return;
+  }
+  $("quiz-panel").hidden = true;
+  $("quiz-summary").hidden = false;
+  $("quiz-progress").textContent = "闯关完成";
+  $("quiz-result").textContent = "已完成 " + questions.length + " 题，其中 " + quiz.correct + " 题在查看完整解析前答对。";
+  window.recordMathQuizProgress?.(quiz.correct, questions.length);
+  $("quiz-result").focus();
+});
+$("quiz-restart").addEventListener("click", () => {
+  quiz.index = 0;
+  quiz.correct = 0;
+  $("quiz-summary").hidden = true;
+  $("quiz-panel").hidden = false;
+  renderQuestion(true);
+});
+
+renderDemonstration();
+renderTry();
+renderVariant();
+renderQuestion();
+
+{
+  const prompt = document.getElementById("ai-prompt");
+  const copyButton = document.getElementById("copy-ai-prompt");
+  const status = document.getElementById("ai-copy-status");
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(prompt.value);
+      status.textContent = "已复制，可以粘贴到 AI 对话里。";
+    } catch {
+      prompt.focus();
+      prompt.select();
+      status.textContent = "提示词已选中，请用键盘或长按复制。";
+    }
+  });
+}
+</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('.lesson-nav a')];
+ const sections=nav.map(a=>$(a.hash.slice(1)));
+ const mark=()=>{let n=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.35)n=i});nav.forEach((a,i)=>i===n?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))};
+ window.addEventListener('scroll',mark,{passive:true});mark();
+ const first=sections[0];
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+   let s=$(a.hash.slice(1));if(!s)return;
+   if(s!==first&&typeof pauseDemo==='function')pauseDemo();
+   s.setAttribute('tabindex','-1');s.focus({preventScroll:true})
+ }));
+})();
+
+(()=>{
+const root=document.getElementById('practice');
+const question=root.querySelector('#question,#quiz-question,#quiz-prompt');
+const p=document.createElement('details');
+p.className='scratch';
+p.innerHTML='<summary>画图打草稿</summary><canvas width="1110" height="600" aria-label="用手指或鼠标画线，也可以在纸上画"></canvas><div class="actions"><button type="button" class="secondary">撤回一笔</button><button type="button" class="secondary">清空</button><span>换题会清空</span></div>';
+question.after(p);
+const can=p.querySelector('canvas'),ctx=can.getContext('2d'),[undo,clear]=p.querySelectorAll('button');
+let lines=[],active=null;
+function refresh(){
+ ctx.clearRect(0,0,1110,600);
+ for(let line of lines){
+   ctx.beginPath();ctx.moveTo(...line[0]);
+   line.forEach(pt=>ctx.lineTo(...pt));ctx.stroke();
+ }
+ undo.disabled=clear.disabled=!lines.length;
+}
+function point(e){
+ const r=can.getBoundingClientRect();
+ return [(e.clientX-r.left)*1110/r.width,(e.clientY-r.top)*600/r.height];
+}
+ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='#185875';ctx.lineWidth=7;
+can.addEventListener('pointerdown',e=>{
+ if(active!==null||e.button!==0)return;
+ active=e.pointerId;can.setPointerCapture(active);
+ let pt=point(e);lines.push([pt,[pt[0]+0.1,pt[1]]]);refresh()
+});
+can.addEventListener('pointermove',e=>{
+ if(active!==e.pointerId)return;
+ const line=lines.at(-1),pt=point(e);ctx.beginPath();ctx.moveTo(...line.at(-1));ctx.lineTo(...pt);ctx.stroke();line.push(pt)
+});
+for(const ev of ['lostpointercapture','pointerup','pointercancel'])can.addEventListener(ev,e=>{if(active===e.pointerId)active=null});
+undo.onclick=()=>{active=null;lines.pop();refresh()};
+clear.onclick=()=>{active=null;lines=[];refresh()};
+function reset(){p.open=false;clear.onclick();p.hidden=question.hidden}
+new MutationObserver(reset).observe(question,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+reset()
+})();
+
+
+</script>
+<script data-math-course-bridge>
+(() => {
+  if (window.parent === window) return;
+  const id = "第2阶段_13_盈亏问题.html";
+  const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
+  const send = (action, details) => window.parent.postMessage({type:"math-thinking-course-v1",id,action,...details},targetOrigin);
+  window.recordMathQuizProgress = (correct,total) => send("complete",{correct,total});
+})();
+</script>
+</body>
+</html>

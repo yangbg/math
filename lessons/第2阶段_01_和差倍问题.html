@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174333">
+<title>和差倍问题</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f8f2; --ink: #1e362c; --muted: #4d6657; --green: #215b43;
+  --forest: #174333; --line: #dce6da; --mint: #edf5e9; --gold: #f8de9c;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.65; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #aa5b17; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { width: min(960px, calc(100% - 48px)); margin-inline: auto; }
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: 124px; margin-top: clamp(12px, 3vw, 28px); padding: 20px clamp(18px, 4vw, 36px); background: var(--forest); color: white; border-radius: 24px; }
+.hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -.045em; }
+.hero-art { position: absolute; z-index: -1; right: 7%; width: 32%; opacity: .83; transform: rotate(-8deg); }
+.hero-art i { display: block; height: 17px; margin: 7px 0; border-radius: 4px; background: repeating-linear-gradient(90deg, #87b98b 0 calc(33.33% - 2px), #2c6048 calc(33.33% - 2px) 33.33%); }
+.hero-art i:nth-child(2) { width: 66.66%; background: repeating-linear-gradient(90deg, #a5cd91 0 calc(50% - 2px), #2c6048 calc(50% - 2px) 50%); }
+.hero-art i:nth-child(3) { width: 33.33%; background: var(--gold); }
+.lesson-nav { display: grid; grid-template-columns: repeat(4, max-content); gap: 6px; margin: 15px 0; }
+.lesson-nav a { display: grid; place-items: center; min-height: 44px; padding: 5px 11px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 750; }
+.lesson-nav a:hover { color: var(--forest); background: var(--mint); }
+.step { margin-bottom: 18px; padding: 24px; border: 1px solid var(--line); border-radius: 22px; background: white; scroll-margin-top: 14px; }
+.step-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 10px; }
+.step-number { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 10px; background: var(--mint); color: var(--green); font-weight: 800; }
+.step h2 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.62rem); line-height: 1.3; }
+p { margin: 0; }
+.intro, .note { color: var(--muted); }
+.intro { margin-bottom: 12px; }
+.note { margin-top: 10px; font-size: .92rem; }
+.lab { display: grid; gap: 12px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mode-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; border-radius: 13px; background: #f2f5ef; }
+.mode { display: grid; place-items: center; min-height: 44px; padding: 4px; border: 1px solid transparent; border-radius: 9px; font-weight: 750; text-align: center; cursor: pointer; }
+.mode:hover { background: #e4eee1; }
+.mode:has(input:checked) { background: white; border-color: #a9c2ab; color: var(--forest); }
+.mode:has(input:focus-visible) { outline: 3px solid #aa5b17; outline-offset: 2px; }
+.question, .rule { padding: 10px 13px; border-radius: 11px; background: #fff3d6; }
+.board { padding: 14px 16px; border: 1px solid #d9e8d7; border-radius: 16px; background: linear-gradient(#edf6e9, #e8f2e2); }
+.board-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 10px; font-weight: 750; }
+.board-head span { color: var(--muted); font-size: .86rem; }
+.bar-model { display: grid; gap: 9px; margin: 12px 0 9px; }
+.bar-row { display: grid; grid-template-columns: 6em minmax(0, 1fr); align-items: center; gap: 8px; min-height: 37px; }
+.bar-label { font-size: .9rem; font-weight: 750; line-height: 1.35; }
+.bar-fill { display: flex; min-height: 37px; border-radius: 6px; overflow: hidden; transition: width .35s ease; }
+.bar-cell { min-width: 0; display: grid; place-items: center; background: #468060; color: white; font-size: .82rem; font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; animation: appear .28s ease both; }
+.bar-cell + .bar-cell { box-shadow: inset 2px 0 #e9f4e6; }
+.bar-row:nth-child(2) .bar-cell { background: #306c58; }
+.bar-row .bar-cell.extra { background: #e8bd64; color: #402d0f; }
+.bar-row:nth-child(3) { border-top: 1px dashed #abc4ad; padding-top: 9px; }
+@keyframes appear { from { opacity: .4; } to { opacity: 1; } }
+.caption { color: #365643; font-size: .93rem; }
+.actions, .answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.primary, .secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 7px 13px; border: 1px solid transparent; border-radius: 11px; font-weight: 750; }
+.primary { background: var(--green); color: white; }
+.primary:hover { background: var(--forest); }
+.primary:disabled { background: #e8eee7; color: #516257; }
+.secondary { background: white; border-color: #b9caba; }
+.secondary:hover { background: var(--mint); }
+.settings { border-top: 1px solid var(--line); }
+details summary { min-height: 44px; padding: 8px 0; color: var(--green); font-weight: 750; cursor: pointer; }
+.settings-grid, .explanation { padding: 10px 12px; background: var(--mint); border-radius: 11px; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; }
+.range-label { display: flex; justify-content: space-between; gap: 6px; font-size: .94rem; }
+.range-label output { color: var(--green); font-weight: 800; }
+input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--green); }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .94rem; }
+th, td { padding: 8px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { color: #345340; font-size: .88rem; }
+th:first-child { min-width: 3.25em; }
+.transfer .actions, .practice-actions, .transfer form, .transfer .rule { margin-top: 10px; }
+.progress { margin-left: auto; color: var(--green); font-size: .87rem; font-weight: 750; }
+.scene { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 8px 12px; border: 1px solid #d2e4d1; border-radius: 12px; color: #23583d; background: var(--mint); font-weight: 750; }
+.scene[data-topic=和倍] { background: #eaf3f5; color: #245568; }
+.scene[data-topic=差倍], .scene[data-topic=移多补少] { background: #fcf1df; color: #685122; }
+.practice-prompt { max-width: 39em; margin-bottom: 12px; font-size: 1.08rem; font-weight: 750; }
+.answer-row label { display: flex; align-items: center; gap: 6px; }
+.answer-row input { width: 84px; min-height: 44px; padding: 7px 9px; border: 1px solid #91a89a; border-radius: 10px; }
+.feedback, .explanation { margin-top: 8px; }
+.feedback:empty { margin: 0; }
+.feedback[data-tone=success] { color: var(--green); font-weight: 750; }
+.feedback[data-tone=error] { color: #963d24; }
+.hints { margin-bottom: 0; padding-left: 34px; }
+.hints li + li { margin-top: 5px; }
+@media (max-width: 520px) {
+  .wrap { width: calc(100% - 24px); }
+  .hero { min-height: 94px; border-radius: 16px; }
+  .hero-art { right: 4%; width: 25%; opacity: .45; }
+  .hero-art i { height: 10px; }
+  .lesson-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 5px 0; }
+  .lesson-nav a { padding-inline: 2px; text-align: center; font-size: .82rem; }
+  .step { padding: 13px; border-radius: 15px; }
+  .board { padding: 10px; }
+  .settings-grid { grid-template-columns: minmax(0, 1fr); }
+  .mode, .bar-label { font-size: .85rem; }
+  .bar-row { grid-template-columns: 3.6em minmax(0, 1fr); gap: 5px; }
+  th, td { padding-inline: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .bar-fill { transition: none; }
+  .bar-cell { animation: none; }
+}
+/* 方法小结 */
+.lesson-nav { grid-template-columns: repeat(5, max-content); }
+@media (max-width: 520px) {
+  .lesson-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+#method-summary .method-name { margin: 0 0 8px; color: var(--forest); font-size: 1.05rem; }
+#method-summary .method-steps { margin: 0; padding-inline-start: 1.5em; }
+#method-summary .method-steps li + li { margin-top: 5px; }
+#method-summary .method-next { margin-top: 14px; text-decoration: none; }
+#ai-followup summary { min-height: 44px; padding: 8px 0; color: var(--green); font-weight: 750; cursor: pointer; }
+#ai-prompt { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 8px; font: inherit; color: inherit; resize: vertical; }
+
+[hidden]{display:none!important}
+body :is(button,.step-intro,.board-caption,.stat,.rule,.range-label,.lesson-nav a,.feedback,.method-steps,summary,.explanation,.question-meta,.transfer,.formula){font-size:1rem}
+button,summary,input[type=range],.lesson-nav a{min-height:44px}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #176290;outline-offset:3px}
+.step,.lab,.board,.actions,.stat,fieldset,form{min-width:0}
+.step{overflow-wrap:anywhere}
+button,input,textarea{max-width:100%}
+@media(max-width:520px){
+ body .lesson-nav{display:flex;flex-wrap:wrap;gap:2px 6px;justify-content:center}
+ body .lesson-nav a{padding:5px 6px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{min-height:92px;padding-block:16px;margin-top:14px}
+body .lesson-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+body .lesson-nav a{justify-content:center;font-size:16px;padding:6px 2px;line-height:1.25;text-align:center;white-space:normal;color:#285945}
+.lesson-nav a[aria-current=step]{background:#dfeee3;color:#174333}
+body .step{scroll-margin-top:8px}
+body .step h2{line-height:1.35}
+.toSummary,.guideNext{display:inline-flex;align-items:center;justify-content:center;font:inherit;line-height:1.35;min-height:44px;font-weight:650;color:#215b43;text-decoration:none;background:white;border:1px solid #afc8b6;border-radius:10px;padding:8px 13px;cursor:pointer}
+.toSummary,.guideNext{background:#215b43;color:white;border-color:#215b43;opacity:1}
+.toSummary,.guideNext{margin-top:12px;align-self:start;justify-self:start}
+#experiment .range-label{margin-bottom:6px;font-weight:650}
+#experiment .actions:has(#advance){display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:7px}
+#experiment #advance{font-size:17px;min-height:48px}
+#visual svg{max-height:280px}
+#visual .visual-row strong{font-weight:650}
+#visual.interact{cursor:pointer;border-radius:9px}
+#visual.interact:focus-visible{outline:3px solid #176290}
+#visual.interact:hover{box-shadow:0 0 0 2px #b9d6ba}
+#practice .question{line-height:1.65}
+#practice .answer-row{align-items:center}
+#practice #answerUnit{font-weight:700}
+#practice .quiz-scene#category{background:none;padding:0;margin:4px 0;color:#496959}
+#practice .question-controls{margin-top:6px}
+#practice #feedback,#practice #quiz-feedback{overflow-wrap:anywhere}
+#practice .hint-steps{line-height:1.65}
+#practice .choiceBox{display:flex;flex-wrap:wrap;gap:8px}
+#practice .choiceBox button{flex:1;min-width:64px}
+#practice .choiceBox button[aria-pressed=true]{background:#215b43;color:white}
+#practice .choiceBox button[aria-pressed=true]:disabled{opacity:1}
+@media(max-width:620px){
+body .hero{min-height:66px;padding:12px 14px;border-radius:14px;margin-top:10px}
+body .hero h1{font-size:clamp(22px,6vw,28px);max-width:100%}
+body .lesson-nav{gap:2px;margin:5px 0}
+body .lesson-nav a{font-size:16px;padding-inline:0}
+body .step{padding:13px}
+body .step h2{font-size:20px}
+#experiment .actions:has(#advance){grid-template-columns:1fr 1fr 1fr;gap:6px}
+#experiment #advance{grid-column:1/-1}
+#experiment .lab{gap:8px}
+#experiment .board-head{line-height:1.35}
+#stepMeter{font-size:15px}
+#practice .answer-row #submit{flex:1}
+#practice #answer[type=text]{max-width:86px}
+#practice .answer-row{gap:6px}
+}
+
+
+#experiment>.toSummary:not(.ready):not([hidden]){color:#215b43;background:white;border-color:#a9c6b4}
+#experiment:has(>.toSummary.ready) #advance{background:#fff;color:#215b43;border-color:#a9c6b4}
+#practice .question-controls button,#practice #hint,#practice #quiz-hint{min-height:46px}
+.lab button:not(:disabled):active{box-shadow:inset 0 0 0 2px #eead43}
+#practice .scratch{margin:6px 0;max-width:600px;border-block:1px solid #deebe1}
+.scratch summary{padding:8px 0;cursor:pointer;min-height:44px;font-size:16px;color:#215b43;font-weight:650}
+.scratch canvas{display:block;width:100%;aspect-ratio:1.85;height:auto;touch-action:none;cursor:crosshair;border:1px solid #9fb8ac;border-radius:10px;background:radial-gradient(circle,#d8e1dc 1px,transparent 1.5px) 0 0/18px 18px,#fff}
+.scratch .actions{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
+.scratch .actions button{min-height:44px;padding:6px 10px}
+.scratch .actions span{font-size:16px;color:#496559}
+
+
+body .lesson-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+body .lesson-nav a{white-space:normal;text-align:center;line-height:1.3;min-width:0;padding-inline:2px}
+body .lesson-nav a[aria-current=step]{background:#dceee2}
+.xt-lead{margin:4px 0 12px;font-size:17px;line-height:1.6}
+.xt-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}
+.xt-table th,.xt-table td,.xt-table th:last-child,.xt-table td:last-child{white-space:normal;vertical-align:middle;line-height:1.5;text-align:center;overflow-wrap:anywhere;font-size:16px;padding:9px 6px;border-bottom:1px solid #dce6da}
+.xt-table th{background:#eaf3e9;color:#214935}
+.xt-table tbody tr:nth-child(even){background:#f7f9f5}
+.xt-table td:last-child{color:#215b43;font-weight:700}
+.xt-table tr.gold td{background:#ffefc7}
+#rules .formula{margin:12px 0 2px;font-size:16px}
+.xt-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0;padding:4px;background:#f0f4ef;border-radius:13px}
+.xt-mode button{font:inherit;cursor:pointer;font-size:16px;line-height:1.36;font-weight:650;color:#215b43;border-radius:10px;min-height:44px;background:#fff;border:1px solid #bdd3c3;padding:6px 4px}
+.xt-mode button[aria-pressed=true]{color:white;background:#215b43;border-color:#215b43}
+.xt-mode button:hover{box-shadow:inset 0 0 0 2px #96c9ad}
+#extension .board{margin:12px 0;background:#f4f9f3;min-width:0}
+#extension .xt-question{margin:0 0 8px;font-weight:650;font-size:17px}
+#xt-view{max-width:540px;margin:10px auto}
+#xt-view svg{width:100%;height:auto;display:block;max-width:370px;margin:auto}
+#xt-view .xt-table td{background:white}
+#xt-view .xt-table tr.gold td{background:#ffe7ac}
+#xt-caption{margin:6px 0 0;min-height:1.6em;line-height:1.55;font-size:16px}
+#extension .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#extension button{font-size:16px;min-height:44px;cursor:pointer}
+#extension .actions button:disabled{opacity:.55;cursor:default}
+#xt-rule{display:block;margin:12px 0 0;line-height:1.6;background:#fff3d6;font-size:16px;padding:12px;border-radius:10px}
+#xt-rule[hidden]{display:none}
+.xt-progress{margin-left:auto;color:#3c604b;font-variant-numeric:tabular-nums}
+.xt-rack{display:grid;grid-template-columns:repeat(var(--cols),1fr);max-width:min(100%,calc(var(--cols)*52px));margin:6px auto;gap:3px}
+.xt-rack span{background:white;display:grid;place-items:center;box-sizing:border-box;border-radius:5px;border:1px solid #b6ccbb;min-height:30px;min-width:0;line-height:1.3;text-align:center;font-weight:650;padding-block:4px}
+.xt-rack span.green{background:#9dd2b1;border-color:#518e68}
+.xt-rack span.blue{background:#afd9ed;border-color:#5188a4}
+.xt-rack span.gold{background:#ffdc88;border-color:#b4872d}
+.xt-rack span.edge{border:2px dashed #995024}
+.xt-rack span.gone{visibility:hidden}
+.xt-bars{display:grid;grid-template-columns:4em 1fr 2em;align-items:center;gap:5px;min-height:36px}
+.xt-bars span{background:#e1e9e2;border-radius:5px;overflow:hidden}
+.xt-bars i{display:block;height:22px;background:#74b891;border-radius:4px}
+.xt-bars:nth-child(2n) i{background:#8cbfd3}
+.xt-pile{display:flex;align-items:center;gap:6px;margin:12px 0;flex-wrap:nowrap}
+.xt-pile i{width:22px;min-width:0;aspect-ratio:1;border-radius:50%;background:#97cba9;border:1px solid #50795f}
+.xt-pile:nth-child(even) i{background:#afd9ed}
+.xt-eq{font-size:clamp(18px,4vw,25px);text-align:center;font-weight:750;padding:14px 4px;color:#215b43}
+.xt-group{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0;justify-content:center}
+.xt-group b{border:1px solid #719e84;background:#d4eddb;padding:3px 5px;border-radius:7px;color:#215b43}
+.xt-square .xt-rack{gap:1px}
+.xt-square .xt-rack span{aspect-ratio:1;border-radius:0;min-height:0;padding:0}
+.xt-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:#215b43;border:1px solid #b8cdbd;border-radius:11px;padding:8px 12px;margin-top:12px}
+.xt-link:hover{background:#eaf3e9}
+#method-summary .xt-method,#method .xt-method{margin:10px 0 0;color:#345743;font-size:16px}
+@media(max-width:620px){
+ body .lesson-nav a{font-size:16px;line-height:1.3;padding:6px 0}
+ body .lesson-nav{gap:2px}
+ .xt-table td,.xt-table th,.xt-table th:last-child,.xt-table td:last-child{padding:8px 3px}
+ #extension .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #extension .actions button{padding:7px 3px}
+ #extension .actions .xt-progress{margin:0;text-align:center}
+ #xt-next{grid-column:1/-1}
+}
+@media(max-width:400px){body .lesson-nav a{word-break:keep-all;overflow-wrap:anywhere}body .lesson-nav a span{display:block}body .lesson-nav a{flex-direction:column}}
+
+
+.xt-rack span.both{background:linear-gradient(90deg,#9dd2b1 33.33%,#afd9ed 33.33%)}
+
+#xt-view.fixed-size .xt-rack{max-width:calc(var(--cols)*6.25%);gap:0}
+#xt-view.fixed-size{display:grid;align-items:center;min-height:clamp(76px,19vw,142px)}
+#xt-view.fixed-size .xt-rack{width:100%}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+  <header class="hero">
+    <h1>和差倍问题</h1>
+    <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i></div>
+  </header>
+  <nav class="lesson-nav" aria-label="学习步骤"><a href="#experiment"><span>动手</span><span>探索</span></a><a href="#rules"><span>发现</span><span>规律</span></a><a href="#transfer"><span>拓展</span><span>应用</span></a><a href="#method-summary"><span>方法</span><span>小结</span></a><a href="#practice"><span>闯关</span><span>练习</span></a></nav>
+  <section class="step" id="experiment" aria-labelledby="lab-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">1</span><h2 id="lab-title">动手摆线段</h2></div>
+    <p class="intro">先猜两人各有多少张贴纸，再动手找出线段图里一样长的部分。</p>
+    <div class="lab">
+      <fieldset class="mode-group">
+        <legend class="sr-only">选择题型</legend>
+        <label class="mode"><input class="sr-only" type="radio" name="mode" value="sumDiff" checked>和差问题</label>
+        <label class="mode"><input class="sr-only" type="radio" name="mode" value="sumTimes">和倍问题</label>
+        <label class="mode"><input class="sr-only" type="radio" name="mode" value="diffTimes">差倍问题</label>
+      </fieldset>
+      <p class="question" id="lab-question"></p>
+      <div class="board">
+        <div class="board-head"><strong>贴纸线段图</strong><span id="lab-stage"></span></div>
+        <div class="bar-model" id="lab-bars" role="img" aria-label="贴纸线段图"></div>
+        <p class="caption" id="lab-caption" aria-live="polite"></p>
+      </div>
+      <p class="rule" id="lab-equation" hidden></p>
+      <div class="actions"><button class="primary" id="lab-next" type="button">标出相差的一截</button><button class="secondary" id="lab-reset" type="button">重摆线段</button></div>
+      
+    </div>
+  <a href="#rules" class="guideNext">去看规律 →</a></section>
+  <section class="step" id="rules" aria-labelledby="rules-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">2</span><h2 id="rules-title">发现规律</h2></div>
+    <p class="intro">三种问法都能算出明明 8 张、亮亮 24 张。把明明的 8 张看作 1 份，总和是 4 份，差是 2 份。</p>
+    <table>
+      <thead><tr><th scope="col">题型</th><th scope="col">在线段图上找什么</th><th scope="col">怎样求较小的数</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">和差</th><td>从总和里去掉差，剩下 2 份</td><td><strong>（和 − 差）÷ 2</strong></td></tr>
+        <tr><th scope="row">和倍</th><td>拼起两条线段，是大数的份数加 1</td><td><strong>和 ÷（倍数 ＋ 1）</strong></td></tr>
+        <tr><th scope="row">差倍</th><td>只看多出的部分，是大数的份数减 1</td><td><strong>差 ÷（倍数 − 1）</strong></td></tr>
+      </tbody>
+    </table>
+    <p class="note">求出较小的数后，和差题给较小的数加上差，倍数题把较小的数乘倍数。最后用题目给出的两个条件验算。</p>
+    <p class="note">这里的倍数指「较大的数是较小的数的几倍」。亮亮是明明的 3 倍，亮亮共有 3 份，其中比明明多 2 份。</p>
+  <a href="#transfer" class="guideNext">换个情境试试 →</a></section>
+  <section class="step transfer" id="transfer" aria-labelledby="transfer-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">3</span><h2 id="transfer-title">拓展：移多补少</h2></div>
+    <p class="intro">亮亮和明明共有 32 张贴纸。亮亮给明明 4 张，两人就一样多。原来两人各有多少张？</p>
+    <div class="board">
+      <div class="board-head"><strong>交换贴纸前后</strong><span id="transfer-stage"></span></div>
+      <div class="bar-model" id="transfer-bars" role="img" aria-label="交换前后的线段图"></div>
+      <p class="caption" id="transfer-caption" aria-live="polite"></p>
+    </div>
+    <div class="actions"><button class="primary" type="button" id="transfer-next">移给明明 4 张</button><button class="secondary" type="button" id="transfer-reset">重来</button></div>
+    <form class="answer-row" id="transfer-form" hidden>
+      <label for="transfer-answer">原来相差 <input id="transfer-answer" type="text" inputmode="numeric" autocomplete="off"> 张</label>
+      <button class="secondary" type="submit">检查</button>
+    </form>
+    <p class="feedback" id="transfer-feedback" role="status"></p>
+    <p class="rule" id="transfer-solution" hidden>总数一直是 32 张。交换后每人有 32 ÷ 2 ＝ 16（张）。往回还原，亮亮原有 16 ＋ 4 ＝ 20（张），明明原有 16 − 4 ＝ 12（张）。</p>
+  <a class="toSummary" href="#method-summary">回顾方法 →</a></section>
+  <section class="step" id="method-summary" aria-labelledby="method-summary-title">
+    <div class="step-head"><h2 id="method-summary-title">方法小结</h2></div>
+    <h3 class="method-name">画线段图，找一份</h3>
+    <ol class="method-steps">
+      <li>把较小的数画成 1 份，两条线段从同一起点画。</li>
+      <li>和差题从总和里去掉多出的一截，剩 2 份。和倍题数两条线段一共几份，差倍题只数多出的几份。</li>
+      <li>用对应的数量 ÷ 份数，求出较小的数，再求大数。</li>
+    </ol>
+    <a class="primary method-next" href="#practice">去闯关练习 →</a>
+  </section>
+
+  <section class="step" id="practice" aria-labelledby="practice-title">
+    <div class="step-head"><span class="step-number" aria-hidden="true">4</span><h2 id="practice-title" tabindex="-1">闯关练习</h2><span class="progress" id="quiz-progress"></span></div>
+    <div id="quiz-panel">
+      <p class="scene" id="quiz-scene"><span id="quiz-context"></span><span id="quiz-topic"></span></p>
+      <p class="practice-prompt" id="quiz-question"></p>
+      <form class="answer-row" id="quiz-form">
+        <label for="quiz-first"><span id="quiz-first-label"></span><input type="text" inputmode="numeric" id="quiz-first" autocomplete="off" aria-describedby="quiz-question"><span class="quiz-unit"></span></label>
+        <label for="quiz-second"><span id="quiz-second-label"></span><input type="text" inputmode="numeric" id="quiz-second" autocomplete="off" aria-describedby="quiz-question"><span class="quiz-unit"></span></label>
+        <button class="primary" id="quiz-check" type="submit">检查答案</button>
+      </form>
+      <p class="feedback" id="quiz-feedback" role="status"></p>
+      <ol class="hints explanation" id="quiz-hints" hidden></ol>
+      <p class="explanation" id="quiz-explanation" hidden></p>
+      <div class="actions practice-actions">
+        <button class="secondary" type="button" id="quiz-hint">给我一点提示</button>
+        <button class="secondary" type="button" id="quiz-next" hidden>下一题</button>
+      </div>
+    </div>
+    <div id="quiz-summary" hidden>
+      <p class="intro" id="quiz-result" tabindex="-1"></p>
+      <button class="secondary" type="button" id="quiz-restart">从第 1 题再练</button>
+    </div>
+  </section>
+  <section class="step" id="ai-followup" aria-labelledby="ai-followup-title">
+    <details>
+      <summary id="ai-followup-title">发给 AI，自由追问</summary>
+      <p>复制提示词，粘贴到你常用的 AI 对话里。你也可以接着发一道自己卡住的题。</p>
+      <textarea id="ai-prompt" aria-label="AI 追问提示词" rows="8" readonly>请当我的小学四年级数学老师，用线段图陪我学习和差倍问题。我可以从和差、和倍、差倍或“移多补少”任意一处开始，也可以发一道我卡住的题。
+
+先问我想学什么，或者我已经想到了哪一步。每轮只问一个问题，等我回答。先用简单的数和上下对齐的线段表示两个量，让我指出较小的数对应的那一份、相同的部分和多出的部分，再让我自己列式。和差题让我解释为什么去掉差后剩下两个一样大的量，也可以试试补齐法；和倍题让我数总和的份数；差倍题让我数差的份数，并区分“较大的数是较小的数的几倍”和“较大的数比较小的数多几份”。
+
+我想拓展时，请带我比较转移前后的两条线段，让我解释总数为什么保持不变。用一道“给对方若干后一样多”的题，让我自己发现原来的差等于转移量的两倍，再换一个情境练习。
+
+我答错时，先提醒我看线段或读条件，再给一个具体提示。我明确要完整解法时，再逐步展示，最后请我用原条件验算。练习先用能得到正整数答案的数字。我随时可以追问或请你换题。</textarea>
+      <div class="actions">
+        <button class="secondary" id="copy-ai-prompt" type="button" hidden>复制提示词</button>
+        <span id="ai-copy-status" role="status"></span>
+      </div>
+    </details>
+  </section>
+  
+  </main>
+</div>
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const cell = (size, label = "", extra = false) => ({size, label, extra});
+const parts = (count, size, extra = false) => Array.from({length: count}, () => cell(size, "1份", extra));
+const modes = {
+  sumDiff: {
+    label: "两人相差的张数", unit: "张", min: 1, max: 16,
+    actions: ["标出相差的一截", "拿掉多出的一截", "算出两人的张数"],
+    captions: ["两条线段从同一个起点画起，猜猜两人各有多少张。", "黄色是亮亮比明明多出的那一截。", "拿掉多出的一截，把两条一样长的线段拼起来。现在剩下几个明明这么多？"]
+  },
+  sumTimes: {
+    label: "亮亮是明明的几倍", unit: "倍", min: 2, max: 5,
+    actions: ["按明明的长度分份", "拼起来数总份数", "算出两人的张数"],
+    captions: ["把明明这条线段当作一份。亮亮那条能分成几份？", "长线段的每一小段都与明明的线段一样长。", "把两人的线段首尾拼起来。看图数一数，已知的总和包含几份？"]
+  },
+  diffTimes: {
+    label: "亮亮是明明的几倍", unit: "倍", min: 2, max: 5,
+    actions: ["按明明的长度分份", "取出多出的几份", "算出两人的张数"],
+    captions: ["把较短的一条当作一份。在线段图上找一找，两人相差的部分在哪里？", "亮亮的第一份跟明明一样长，黄色部分是两人相差的量。", "把黄色部分单独拿出来。已知的差里，有几个明明这么多？"]
+  }
+};
+const settings = {
+  sumDiff: {small: 8, relation: 16},
+  sumTimes: {small: 8, relation: 3},
+  diffTimes: {small: 8, relation: 3}
+};
+let modeName = "sumDiff";
+let labStage = 0;
+
+function drawBars(container, rows, scale) {
+  container.setAttribute("aria-label", rows.map((row) => row.description || row.label).join("。"));
+  for (const [index, row] of rows.entries()) {
+    let track = container.children[index];
+    if (!track) {
+      track = document.createElement("div");
+      track.className = "bar-row";
+      const label = document.createElement("span");
+      label.className = "bar-label";
+      const rail = document.createElement("div");
+      const fill = document.createElement("div");
+      fill.className = "bar-fill";
+      rail.append(fill);
+      track.append(label, rail);
+      container.append(track);
+    }
+    track.firstElementChild.textContent = row.label;
+    const fill = track.lastElementChild.firstElementChild;
+    fill.style.width = ((row.cells.reduce((sum, item) => sum + item.size, 0) / scale) * 100) + "%";
+    fill.replaceChildren(...row.cells.map((item) => {
+      const block = document.createElement("span");
+      block.className = item.extra ? "bar-cell extra" : "bar-cell";
+      block.style.flex = item.size + " 1 0";
+      block.textContent = item.label;
+      return block;
+    }));
+  }
+  while (container.children.length > rows.length) container.lastElementChild.remove();
+}
+
+function renderLab() {
+  const mode = modes[modeName];
+  const {small, relation} = settings[modeName];
+  const sumDiff = modeName === "sumDiff";
+  const sumTimes = modeName === "sumTimes";
+  const diffTimes = modeName === "diffTimes";
+  const large = sumDiff ? small + relation : small * relation;
+  const sum = large + small;
+  const diff = large - small;
+  const result = labStage === 3;
+  const unit = cell(small, "1份");
+  const extra = sumDiff ? [cell(diff, diff + "张", true)] : parts(relation - 1, small, diffTimes);
+  const largeCells = labStage === 0 ? [cell(large)] : sumDiff && labStage === 2 ? [unit] : [unit, ...extra];
+  const smallCells = [labStage === 0 ? cell(small) : unit];
+  let largeDescription = "亮亮的线段较长";
+  if (labStage > 0) largeDescription = sumDiff ? (labStage === 2 ? "去差后亮亮的线段是1份" : "亮亮比明明多" + diff + "张") : "亮亮的线段有" + relation + "份";
+  const rows = [
+    {label: result ? "亮亮 " + large + "张" : "亮亮", cells: largeCells, description: result ? "" : largeDescription},
+    {label: result ? "明明 " + small + "张" : "明明", cells: smallCells, description: result ? "" : "明明的线段" + (labStage ? "是1份" : "较短")}
+  ];
+  if (labStage >= 2) {
+    const label = sumDiff ? "去差后" : sumTimes ? "总和" : "相差";
+    const combined = sumDiff ? parts(2, small) : sumTimes ? parts(relation + 1, small) : extra;
+    rows.push({label, cells: combined, description: label + "有" + combined.length + "份"});
+  }
+  drawBars($("lab-bars"), rows, sum);
+  const given = {
+    sumDiff: "他们一共有 " + sum + " 张，亮亮比明明多 " + diff + " 张。",
+    sumTimes: "他们一共有 " + sum + " 张，亮亮的张数是明明的 " + relation + " 倍。",
+    diffTimes: "亮亮比明明多 " + diff + " 张，亮亮的张数是明明的 " + relation + " 倍。"
+  };
+  $("lab-question").textContent = "亮亮和明明在整理贴纸。" + given[modeName] + "两人各有多少张？";
+  $("lab-stage").textContent = ["先看一看", "标出关系", "数相同的份", "列式与验算"][labStage];
+  $("lab-caption").textContent = result ? "先求明明这一份，再用题目给出的关系求亮亮的张数。" : mode.captions[labStage];
+  $("lab-next").disabled = result;
+  $("lab-next").textContent = result ? "已完成演示" : mode.actions[labStage];
+  $("lab-equation").hidden = !result;
+  if (!result) return;
+  const first = sumDiff ? "(" + sum + " − " + diff + ") ÷ 2"
+    : sumTimes ? sum + " ÷ (" + relation + " ＋ 1)" : diff + " ÷ (" + relation + " − 1)";
+  const second = small + (sumDiff ? " ＋ " + diff : " × " + relation);
+  const sumCheck = large + " ＋ " + small + " ＝ " + sum;
+  const diffCheck = large + " − " + small + " ＝ " + diff;
+  const timesCheck = large + " ÷ " + small + " ＝ " + relation;
+  const checks = sumDiff ? [sumCheck, diffCheck] : sumTimes ? [sumCheck, timesCheck] : [diffCheck, timesCheck];
+  $("lab-equation").innerHTML = "<strong>明明</strong> " + first + " ＝ " + small + "（张）<br>"
+    + "<strong>亮亮</strong> " + second + " ＝ " + large + "（张）<br>"
+    + "<strong>验算</strong> " + checks.join("，") + "。";
+}
+
+document.querySelector(".mode-group").addEventListener("change", (event) => {
+  modeName = event.target.value;
+  labStage = 0;
+  
+  renderLab();
+});
+$("lab-next").addEventListener("click", () => {
+  labStage++;
+  renderLab();
+  if (labStage === 3) $("lab-reset").focus({preventScroll: true});
+});
+$("lab-reset").addEventListener("click", () => {
+  labStage = 0;
+  renderLab();
+  $("lab-next").focus();
+});
+
+function readNumber(input) {
+  const value = input.value.trim().replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xFF10));
+  return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
+}
+function feedback(id, message = "", tone = "") {
+  $(id).textContent = message;
+  $(id).dataset.tone = tone;
+}
+let transferred = false;
+function renderTransfer() {
+  const from = [cell(16)];
+  const to = [cell(12)];
+  (transferred ? to : from).push(cell(4, "4张", true));
+  $("transfer-stage").textContent = transferred ? "交换后 · 两人一样多" : "交换前 · 共 32 张";
+  drawBars($("transfer-bars"), [
+    {label: "亮亮", cells: from, description: transferred ? "亮亮少4张" : "亮亮较多，黄色标出将给出的4张"},
+    {label: "明明", cells: to, description: transferred ? "明明多4张，两条线段一样长" : "明明较少"}
+  ], 22);
+  $("transfer-caption").textContent = transferred
+    ? "亮亮少了 4 张，明明多了 4 张。原来的差一共缩小了多少？"
+    : "黄色这一截是亮亮要给明明的 4 张。先猜猜原来的差是多少。";
+  $("transfer-next").disabled = transferred;
+  $("transfer-form").hidden = !transferred;
+}
+$("transfer-next").addEventListener("click", () => {
+  transferred = true;
+  renderTransfer();
+  $("transfer-answer").focus({preventScroll: true});
+});
+$("transfer-reset").addEventListener("click", () => {
+  transferred = false;
+  $("transfer-answer").value = "";
+  $("transfer-solution").hidden = true;
+  feedback("transfer-feedback");
+  renderTransfer();
+  $("transfer-next").focus();
+});
+$("transfer-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const answer = readNumber($("transfer-answer"));
+  $("transfer-solution").hidden = answer !== 8;
+  if (answer === 8) {
+    feedback("transfer-feedback", "答对了！原来相差 4 ＋ 4 ＝ 8（张）。", "success");
+  } else {
+    feedback("transfer-feedback", answer === null ? "请填一个整数。" : "亮亮少 4 张，明明多 4 张。试着把两次变化合起来。", "error");
+  }
+});
+
+const questions = [
+  {context: "图书角", topic: "和差", labels: ["故事书", "科普书"], unit: "本", answers: [17, 11],
+    prompt: "故事书和科普书共有 28 本，故事书比科普书多 6 本。两类书各有多少本？",
+    hints: ["画两条从同一个起点出发的线段，哪条要长一些？", "从 28 本里去掉多出的 6 本，剩下两个一样长的部分。"],
+    explanation: "科普书 (28 − 6) ÷ 2 ＝ 11（本），故事书 11 ＋ 6 ＝ 17（本）。验算：17 ＋ 11 ＝ 28，17 − 11 ＝ 6。"},
+  {context: "彩纸工坊", topic: "和倍", labels: ["绿纸", "黄纸"], unit: "张", answers: [27, 9],
+    prompt: "绿纸和黄纸共有 36 张，绿纸的张数是黄纸的 3 倍。两种彩纸各有多少张？",
+    hints: ["把黄纸的张数看成 1 份，绿纸占几份？", "总和 36 张对应 3 ＋ 1 份。先用总张数除以总份数。"],
+    explanation: "黄纸 36 ÷ (3 ＋ 1) ＝ 9（张），绿纸 9 × 3 ＝ 27（张）。验算：27 ＋ 9 ＝ 36，27 ÷ 9 ＝ 3。"},
+  {context: "贝壳收藏", topic: "差倍", labels: ["乐乐", "欢欢"], unit: "个", answers: [24, 6],
+    prompt: "乐乐的贝壳数是欢欢的 4 倍，乐乐比欢欢多 18 个。两人各有多少个贝壳？",
+    hints: ["欢欢有 1 份，乐乐有 4 份。先在 4 份中找出与欢欢相等的那 1 份。", "18 个对应多出的 4 − 1 份。先求欢欢那一份。"],
+    explanation: "欢欢 18 ÷ (4 − 1) ＝ 6（个），乐乐 6 × 4 ＝ 24（个）。验算：24 − 6 ＝ 18，24 ÷ 6 ＝ 4。"},
+  {context: "交换卡片", topic: "移多补少", labels: ["小宇", "小宁"], unit: "张", answers: [29, 19],
+    prompt: "小宇和小宁共有 48 张卡片。小宇给小宁 5 张，两人就一样多。原来两人各有多少张？",
+    hints: ["总数仍然是 48 张。交换后两人一样多，每人有多少张？", "从每人 24 张往回还原：小宇原来比 24 多 5 张，小宁原来比 24 少 5 张。"],
+    explanation: "交换后每人 48 ÷ 2 ＝ 24（张）。小宇原有 24 ＋ 5 ＝ 29（张），小宁原有 24 − 5 ＝ 19（张）。验算：29 ＋ 19 ＝ 48，29 − 5 ＝ 19 ＋ 5 ＝ 24。"},
+  {context:"阅读角",topic:"差倍",labels:["童话书","绘本"],unit:"本",answers:[8,24],prompt:"绘本是童话书的3倍，比童话书多16本。两类书各有几本？",hints:["把童话书看作1份，绘本有几份？","多出的16本对应3份减去1份。先求1份。"],explanation:"童话书有16÷（3－1）＝8（本），绘本有8×3＝24（本）。检验一下，24－8＝16（本）。"}
+];
+const quiz = {index: 0, hint: 0, correct: 0, locked: false};
+const inputs = [$("quiz-first"), $("quiz-second")];
+
+function renderQuestion(moveFocus = false) {
+  const question = questions[quiz.index];
+  quiz.hint = 0;
+  quiz.locked = false;
+  $("quiz-progress").textContent = "第 " + (quiz.index + 1) + " / " + questions.length + " 题";
+  $("quiz-scene").dataset.topic = question.topic;
+  $("quiz-context").textContent = question.context;
+  $("quiz-topic").textContent = question.topic;
+  $("quiz-question").textContent = question.prompt;
+  $("quiz-first-label").textContent = question.labels[0];
+  $("quiz-second-label").textContent = question.labels[1];
+  document.querySelectorAll(".quiz-unit").forEach((unit) => { unit.textContent = question.unit; });
+  inputs.forEach((input) => { input.value = ""; input.readOnly = false; });
+  $("quiz-check").disabled = false;
+  $("quiz-hint").hidden = false;
+  $("quiz-hint").textContent = "给我一点提示";
+  $("quiz-hints").replaceChildren();
+  $("quiz-hints").hidden = true;
+  $("quiz-explanation").hidden = true;
+  $("quiz-next").hidden = true;
+  $("quiz-next").textContent = quiz.index + 1 === questions.length ? "查看闯关结果" : "下一题";
+  feedback("quiz-feedback");
+  if (moveFocus) $("practice-title").focus();
+}
+
+function finishQuestion(correct) {
+  quiz.locked = true;
+  if (correct) quiz.correct++;
+  $("quiz-explanation").textContent = questions[quiz.index].explanation;
+  $("quiz-explanation").hidden = false;
+  $("quiz-check").disabled = true;
+  $("quiz-hint").hidden = true;
+  $("quiz-next").hidden = false;
+  inputs.forEach((input) => { input.readOnly = true; });
+  feedback("quiz-feedback", correct ? "答对了！试着用题目里的两个条件验算。" : "看完解析后，说说你会先求哪一个量。", correct ? "success" : "");
+  $("quiz-next").focus({preventScroll: true});
+}
+
+$("quiz-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (quiz.locked) return;
+  const answers = inputs.map(readNumber);
+  const missing = answers.indexOf(null);
+  if (missing >= 0) {
+    feedback("quiz-feedback", "请在两个空里各填一个整数。", "error");
+    inputs[missing].focus();
+    return;
+  }
+  const expected = questions[quiz.index].answers;
+  if (answers.every((answer, index) => answer === expected[index])) {
+    finishQuestion(true);
+    return;
+  }
+  if(!quiz.hint) $("quiz-hint").click();
+  const reversed = answers[0] === expected[1] && answers[1] === expected[0];
+  feedback("quiz-feedback", reversed ? "两个数都找到了，看看它们分别对应谁。" : "再试一次。先验算这两个数是否同时满足题里的两个条件。", "error");
+});
+$("quiz-hint").addEventListener("click", () => {
+  const {hints} = questions[quiz.index];
+  if (quiz.hint === hints.length) {
+    finishQuestion(false);
+    return;
+  }
+  const item = document.createElement("li");
+  item.textContent = hints[quiz.hint++];
+  $("quiz-hints").hidden = false;
+  $("quiz-hints").append(item);
+  $("quiz-hint").textContent = quiz.hint === hints.length ? "看完整解析" : "再给一个提示";
+});
+$("quiz-next").addEventListener("click", () => {
+  if (!quiz.locked) return;
+  if (quiz.index + 1 < questions.length) {
+    quiz.index++;
+    renderQuestion(true);
+    return;
+  }
+  $("quiz-panel").hidden = true;
+  $("quiz-summary").hidden = false;
+  $("quiz-progress").textContent = "闯关完成";
+  $("quiz-result").textContent = "已完成 " + questions.length + " 题，其中 " + quiz.correct + " 题在查看完整解析前答对。";
+  window.recordMathQuizProgress?.(quiz.correct, questions.length);
+  $("quiz-result").focus();
+});
+$("quiz-restart").addEventListener("click", () => {
+  quiz.index = 0;
+  quiz.correct = 0;
+  $("quiz-summary").hidden = true;
+  $("quiz-panel").hidden = false;
+  renderQuestion(true);
+});
+
+
+renderLab();
+renderTransfer();
+renderQuestion();
+
+{
+  const prompt = document.getElementById("ai-prompt");
+  const copyButton = document.getElementById("copy-ai-prompt");
+  const status = document.getElementById("ai-copy-status");
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(prompt.value);
+      status.textContent = "已复制，可以粘贴到 AI 对话里。";
+    } catch {
+      prompt.focus();
+      prompt.select();
+      status.textContent = "提示词已选中，请用键盘或长按复制。";
+    }
+  });
+}
+</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('.lesson-nav a')];
+ const sections=nav.map(a=>$(a.hash.slice(1)));
+ const mark=()=>{let n=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.35)n=i});nav.forEach((a,i)=>i===n?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))};
+ window.addEventListener('scroll',mark,{passive:true});mark();
+ const first=sections[0];
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+   let s=$(a.hash.slice(1));if(!s)return;
+   if(s!==first&&typeof pauseDemo==='function')pauseDemo();
+   s.setAttribute('tabindex','-1');s.focus({preventScroll:true})
+ }));
+})();
+
+(()=>{
+const root=document.getElementById('practice');
+const question=root.querySelector('#question,#quiz-question,#quiz-prompt');
+const p=document.createElement('details');
+p.className='scratch';
+p.innerHTML='<summary>画图打草稿</summary><canvas width="1110" height="600" aria-label="用手指或鼠标画线，也可以在纸上画"></canvas><div class="actions"><button type="button" class="secondary">撤回一笔</button><button type="button" class="secondary">清空</button><span>换题会清空</span></div>';
+question.after(p);
+const can=p.querySelector('canvas'),ctx=can.getContext('2d'),[undo,clear]=p.querySelectorAll('button');
+let lines=[],active=null;
+function refresh(){
+ ctx.clearRect(0,0,1110,600);
+ for(let line of lines){
+   ctx.beginPath();ctx.moveTo(...line[0]);
+   line.forEach(pt=>ctx.lineTo(...pt));ctx.stroke();
+ }
+ undo.disabled=clear.disabled=!lines.length;
+}
+function point(e){
+ const r=can.getBoundingClientRect();
+ return [(e.clientX-r.left)*1110/r.width,(e.clientY-r.top)*600/r.height];
+}
+ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='#185875';ctx.lineWidth=7;
+can.addEventListener('pointerdown',e=>{
+ if(active!==null||e.button!==0)return;
+ active=e.pointerId;can.setPointerCapture(active);
+ let pt=point(e);lines.push([pt,[pt[0]+0.1,pt[1]]]);refresh()
+});
+can.addEventListener('pointermove',e=>{
+ if(active!==e.pointerId)return;
+ const line=lines.at(-1),pt=point(e);ctx.beginPath();ctx.moveTo(...line.at(-1));ctx.lineTo(...pt);ctx.stroke();line.push(pt)
+});
+for(const ev of ['lostpointercapture','pointerup','pointercancel'])can.addEventListener(ev,e=>{if(active===e.pointerId)active=null});
+undo.onclick=()=>{active=null;lines.pop();refresh()};
+clear.onclick=()=>{active=null;lines=[];refresh()};
+function reset(){p.open=false;clear.onclick();p.hidden=question.hidden}
+new MutationObserver(reset).observe(question,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+reset()
+})();
+
+
+</script>
+<script data-math-course-bridge>
+(() => {
+  if (window.parent === window) return;
+  const id = "第2阶段_01_和差倍问题.html";
+  const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
+  const send = (action, details) => window.parent.postMessage({type:"math-thinking-course-v1",id,action,...details},targetOrigin);
+  window.recordMathQuizProgress = (correct,total) => send("complete",{correct,total});
+})();
+</script>
+</body>
+</html>
+

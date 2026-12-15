@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174438">
+<title>鸡兔同笼</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f8f2;
+  --white: #fff;
+  --ink: #1e362c;
+  --muted: #4d6657;
+  --green: #215b43;
+  --forest: #174333;
+  --line: #dce6da;
+  --mint: #edf5e9;
+  --gold: #f8de9c;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-size: 16px; line-height: 1.65; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; cursor: pointer; }
+button:disabled { cursor: default; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #aa5b17; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { width: min(960px, calc(100% - 48px)); margin-inline: auto; }
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: 124px; margin-top: clamp(12px, 3vw, 28px); padding: 20px clamp(18px, 4vw, 36px); background: var(--forest); color: #fff; border-radius: 24px; }
+.hero h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -.045em; }
+.hero-art { position: absolute; inset: 0 0 0 auto; width: 44%; pointer-events: none; }
+.hero-sun { position: absolute; right: 43px; top: 21px; width: 55px; aspect-ratio: 1; border-radius: 50%; background: var(--gold); }
+.hero-hill { position: absolute; width: 330px; height: 118px; right: -70px; bottom: -76px; border-radius: 50%; background: #30664a; transform: rotate(-14deg); }
+.hero-hill + .hero-hill { right: 28px; bottom: -85px; background: #417957; transform: rotate(13deg); }
+.lesson-nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 15px 0; }
+.lesson-nav a { color: var(--muted); border-radius: 10px; min-height: 44px; display: inline-flex; align-items: center; padding: 5px 11px; font-size: .9rem; font-weight: 750; text-decoration: none; }
+.lesson-nav a:hover { color: var(--forest); background: var(--mint); }
+.step { background: var(--white); border: 1px solid var(--line); border-radius: 22px; padding: 24px; margin-bottom: 18px; scroll-margin-top: 14px; }
+.step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.step-number { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border-radius: 10px; background: var(--mint); color: var(--green); font-weight: 800; font-size: .93rem; }
+.step h2 { margin: 0; font-size: clamp(1.25rem, 4vw, 1.62rem); line-height: 1.3; }
+.step-intro { margin: 0 0 14px; color: var(--muted); }
+.lab-question { margin: 0 0 12px; padding: 10px 14px; border-radius: 11px; background: #fff3d6; }
+.lab-question strong { white-space: nowrap; }
+.lab { display: grid; gap: 12px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mode-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px; border-radius: 13px; background: #f2f5ef; }
+.mode { min-height: 44px; display: grid; place-items: center; font-size: .95rem; font-weight: 700; border: 1px solid transparent; border-radius: 9px; padding: 4px 1px; text-align: center; cursor: pointer; }
+.mode:hover { background: #e4eee1; }
+.mode:has(input:checked) { color: var(--forest); background: white; border-color: #a9c2ab; box-shadow: 0 2px 4px #193d2710; }
+.mode:has(input:focus-visible) { outline: 3px solid #aa5b17; outline-offset: 2px; }
+.board { padding: 14px 17px 12px; border: 1px solid #d9e8d7; border-radius: 16px; background: linear-gradient(180deg, #edf6e9 0%, #edf6e9 68%, #e8f2e2 100%); }
+.board-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; font-weight: 740; }
+.board-caption { margin: 2px 0 0; color: #365643; font-size: .93rem; min-height: 1.6em; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stat { display: flex; justify-content: space-between; align-items: center; gap: 4px 8px; flex-wrap: wrap; min-width: 0; background: #f6f8f3; border: 1px solid var(--line); border-radius: 12px; padding: 7px 12px; color: var(--muted); font-size: .9rem; }
+.stat strong { font-size: 1.13rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rule { margin: 0; padding: 9px 12px; background: #fff3d6; border-radius: 11px; font-size: .94rem; }
+.rule span { display: block; }
+.math { font-weight: 800; font-variant-numeric: tabular-nums; }
+.actions, .question-controls, .answer-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.primary, .secondary, .next-link { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border: 1px solid transparent; border-radius: 11px; font-weight: 750; text-decoration: none; padding: 7px 13px; }
+.primary { color: white; background: var(--green); }
+.primary:hover { background: var(--forest); }
+.primary:disabled { color: #516257; background: #e8eee7; }
+.secondary { background: white; border-color: #b9caba; }
+.secondary:hover, .next-link:hover { background: var(--mint); }
+.next-link { color: var(--green); border-color: var(--line); margin-top: 12px; }
+.lab .next-link { justify-self: start; margin-top: 0; }
+.settings { border-top: 1px solid var(--line); padding-top: 4px; }
+details summary { color: var(--green); cursor: pointer; font-weight: 700; min-height: 44px; padding: 8px 0; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; padding: 6px 12px 10px; background: #f6f8f3; border-radius: 11px; }
+.formula { background: var(--mint); border-radius: 11px; padding: 10px 12px; margin: 0 0 12px; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .94rem; }
+th, td { padding: 8px 10px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { color: #345340; font-size: .84rem; }
+th:last-child, td:last-child { text-align: right; white-space: nowrap; }
+.transfer { margin: 12px 0 0; color: var(--muted); font-size: .92rem; }
+.practice-head .progress { margin-left: auto; color: var(--green); font-size: .87rem; font-weight: 750; white-space: nowrap; }
+.question-meta { margin: 12px 0 3px; color: var(--muted); font-size: .88rem; font-weight: 700; }
+.question { margin: 0 0 14px; max-width: 36em; font-size: 1.11rem; font-weight: 750; }
+.answer-row input { width: 93px; min-height: 44px; padding: 7px 10px; color: var(--ink); border: 1px solid #91a89a; border-radius: 10px; }
+.feedback { margin: 9px 0; }
+.feedback:empty { margin: 0; }
+.feedback[data-tone=success] { color: var(--green); font-weight: 750; }
+.feedback[data-tone=error] { color: #963d24; }
+.explanation { margin: 10px 0 0; background: var(--mint); padding: 10px 12px; border-radius: 11px; }
+.question-controls { margin-top: 10px; }
+.summary { font-size: 1.18rem; font-weight: 750; }
+.closed-board { display: grid; grid-template-columns: minmax(210px, 1fr) minmax(0, 1fr); align-items: center; gap: 4px 20px; }
+.closed-info { min-width: 0; }
+.closed-info > p { margin: 0 0 9px; }
+.closed-info .closed-prompt { font-weight: 750; }
+.closed-info .board-caption { min-height: 3em; }
+.closed-actions { margin-top: 12px; }
+.closed-rule { margin-top: 12px; }
+.quiz-scene { --scene-bg: #edf5e9; --scene-border: #d2e4d1; --scene-ink: #23583d; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 70px; margin: 0 0 13px; padding: 8px 14px; background: var(--scene-bg); color: var(--scene-ink); border: 1px solid var(--scene-border); border-radius: 14px; }
+.quiz-scene[data-scene=riverside], .quiz-scene[data-scene=bridge] { --scene-bg: #eaf3f5; --scene-border: #cce1e8; --scene-ink: #245568; }
+.quiz-scene[data-scene=square] { --scene-bg: #fcf1df; --scene-border: #ecdbbb; --scene-ink: #685122; }
+.quiz-scene .question-meta { margin: 0; color: inherit; font-size: 1rem; }
+.quiz-map { position: relative; flex: 0 0 82px; height: 48px; display: grid; place-items: center; pointer-events: none; }
+.quiz-icon { position: relative; display: grid; place-items: center; min-width: 32px; min-height: 32px; font-size: 1.3rem; line-height: 1; }
+.hint-steps { margin: 10px 0 0; padding: 9px 14px; border-radius: 11px; background: var(--mint); }
+#method-summary .method-name { margin: 0 0 8px; color: var(--forest); font-size: 1.05rem; }
+#method-summary .method-steps { margin: 0; padding-inline-start: 1.5em; }
+#method-summary .method-steps li + li { margin-top: 5px; }
+#method-summary .method-next { margin-top: 14px; text-decoration: none; }
+#ai-followup summary { min-height: 44px; padding: 8px 0; color: var(--green); font-weight: 750; cursor: pointer; }
+#ai-prompt { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 8px; font: inherit; color: inherit; resize: vertical; }
+@media (max-width: 520px) {
+  .wrap { width: calc(100% - 24px); }
+  .hero { min-height: 94px; border-radius: 16px; }
+  .hero-sun { right: 16px; top: 16px; width: 36px; }
+  .hero-hill { width: 190px; height: 100px; right: -30px; bottom: -68px; }
+  .hero-hill + .hero-hill { right: 8px; bottom: -76px; }
+  .lesson-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 5px 0; gap: 0; }
+  .lesson-nav a { justify-content: center; padding-inline: 2px; font-size: .82rem; text-align: center; }
+  .lab-question { padding: 9px 11px; }
+
+  .step { padding: 13px; border-radius: 15px; }
+  .step-intro { font-size: .92rem; margin-bottom: 9px; }
+  .mode { font-size: .85rem; }
+  .board { padding: 9px 10px; }
+  .board-caption { font-size: .84rem; }
+  .stat { padding: 6px 8px; }
+  .stat strong { font-size: 1.03rem; }
+  .settings-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  th, td { padding-inline: 4px; }
+}
+
+.lesson-nav a, .mode, .board-caption, .stat, .rule, table, th, .transfer, .practice-head .progress { font-size: 1rem; }
+.mode-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mode-group button { font-family: inherit; background: transparent; }
+.mode-group button[aria-pressed=true] { color: var(--forest); background: white; border-color: #a9c2ab; box-shadow: 0 2px 4px #193d2710; }
+.secondary:disabled { color: #516257; background: #e8eee7; }
+.hero-animals { position: absolute; right: 66px; bottom: 6px; width: 134px; display: flex; }
+.hero-animals svg { width: 50%; height: auto; }
+#cage { align-items: start; }
+.animals { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; margin: 8px 0 4px; }
+.animal { display: grid; place-items: center; min-height: 44px; padding: 0; border: 1px solid #d8bc83; border-radius: 9px; background: #fff8e8; }
+.animal.rabbit { border-color: #9abe9b; background: #e1f0df; }
+.animal:hover { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.animal.changed:not(:focus-visible) { outline: 2px solid var(--green); outline-offset: 1px; }
+.animal svg { display: block; width: 100%; height: auto; max-width: 62px; }
+#cage .board-caption { margin-top: 7px; min-height: 0; font-weight: 750; }
+#rules .formula { margin-top: 8px; }
+#result strong { display: block; overflow-wrap: anywhere; }
+#difference { margin-bottom: 8px; }
+#cage .stat strong { white-space: nowrap; }
+.field { display: grid; gap: 4px; }
+.settings-grid input, .answer-row input[type=text] { width: 7em; max-width: 100%; min-height: 44px; padding: 7px 10px; color: var(--ink); font: inherit; border: 1px solid #91a89a; border-radius: 10px; }
+.settings .actions { margin-top: 8px; }
+.settings .transfer { margin-top: 6px; }
+.choice { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.choice + .choice { margin-top: 5px; }
+.choice input { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; accent-color: var(--green); }
+.choice:has(:checked) { background: var(--mint); border-color: #80a487; }
+.quiz-map svg { width: 56px; height: 48px; }
+#feedback { min-height: 1.5em; }
+#wheel-model { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; }
+#wheel-model svg { width: 100%; max-width: 62px; height: auto; display: block; margin: auto; }
+.wheel-tile { background: white; border: 1px solid var(--line); border-radius: 8px; }
+.wheel-tile.trike { background: #fff3d6; border-color: #d8bc83; }
+@media (max-width: 590px) {
+  .closed-board { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .closed-info .board-caption { min-height: 0; }
+}
+@media (max-width: 520px) {
+  .hero-animals { right: 25px; bottom: 4px; width: 90px; }
+  .lesson-nav a, .mode, .step-intro, .board-caption, .stat, .stat strong { font-size: 1rem; }
+  .lesson-nav a { line-height: 1.25; }
+  .animals { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .quiz-map { flex-basis: 58px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .animal.changed svg { animation: swap .26s ease-out; }
+  @keyframes swap { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+
+[hidden]{display:none!important}
+body :is(button,.step-intro,.board-caption,.stat,.rule,.range-label,.lesson-nav a,.feedback,.method-steps,summary,.explanation,.question-meta,.transfer,.formula){font-size:1rem}
+button,summary,input[type=range],.lesson-nav a{min-height:44px}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #176290;outline-offset:3px}
+.step,.lab,.board,.actions,.stat,fieldset,form{min-width:0}
+.step{overflow-wrap:anywhere}
+button,input,textarea{max-width:100%}
+@media(max-width:520px){
+ body .lesson-nav{display:flex;flex-wrap:wrap;gap:2px 6px;justify-content:center}
+ body .lesson-nav a{padding:5px 6px;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{min-height:92px;padding-block:16px;margin-top:14px}
+body .lesson-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+body .lesson-nav a{justify-content:center;font-size:16px;padding:6px 2px;line-height:1.25;text-align:center;white-space:normal;color:#285945}
+.lesson-nav a[aria-current=step]{background:#dfeee3;color:#174333}
+body .step{scroll-margin-top:8px}
+body .step h2{line-height:1.35}
+.toSummary,.guideNext{display:inline-flex;align-items:center;justify-content:center;font:inherit;line-height:1.35;min-height:44px;font-weight:650;color:#215b43;text-decoration:none;background:white;border:1px solid #afc8b6;border-radius:10px;padding:8px 13px;cursor:pointer}
+.toSummary,.guideNext{background:#215b43;color:white;border-color:#215b43;opacity:1}
+.toSummary,.guideNext{margin-top:12px;align-self:start;justify-self:start}
+#experiment .range-label{margin-bottom:6px;font-weight:650}
+#experiment .actions:has(#advance){display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:7px}
+#experiment #advance{font-size:17px;min-height:48px}
+#visual svg{max-height:280px}
+#visual .visual-row strong{font-weight:650}
+#visual.interact{cursor:pointer;border-radius:9px}
+#visual.interact:focus-visible{outline:3px solid #176290}
+#visual.interact:hover{box-shadow:0 0 0 2px #b9d6ba}
+#practice .question{line-height:1.65}
+#practice .answer-row{align-items:center}
+#practice #answerUnit{font-weight:700}
+#practice .quiz-scene#category{background:none;padding:0;margin:4px 0;color:#496959}
+#practice .question-controls{margin-top:6px}
+#practice #feedback,#practice #quiz-feedback{overflow-wrap:anywhere}
+#practice .hint-steps{line-height:1.65}
+#practice .choiceBox{display:flex;flex-wrap:wrap;gap:8px}
+#practice .choiceBox button{flex:1;min-width:64px}
+#practice .choiceBox button[aria-pressed=true]{background:#215b43;color:white}
+#practice .choiceBox button[aria-pressed=true]:disabled{opacity:1}
+@media(max-width:620px){
+body .hero{min-height:66px;padding:12px 14px;border-radius:14px;margin-top:10px}
+body .hero h1{font-size:clamp(22px,6vw,28px);max-width:100%}
+body .lesson-nav{gap:2px;margin:5px 0}
+body .lesson-nav a{font-size:16px;padding-inline:0}
+body .step{padding:13px}
+body .step h2{font-size:20px}
+#experiment .actions:has(#advance){grid-template-columns:1fr 1fr 1fr;gap:6px}
+#experiment #advance{grid-column:1/-1}
+#experiment .lab{gap:8px}
+#experiment .board-head{line-height:1.35}
+#stepMeter{font-size:15px}
+#practice .answer-row #submit{flex:1}
+#practice #answer[type=text]{max-width:86px}
+#practice .answer-row{gap:6px}
+}
+
+
+#experiment>.toSummary:not(.ready):not([hidden]){color:#215b43;background:white;border-color:#a9c6b4}
+#experiment:has(>.toSummary.ready) #advance{background:#fff;color:#215b43;border-color:#a9c6b4}
+#practice .question-controls button,#practice #hint,#practice #quiz-hint{min-height:46px}
+.lab button:not(:disabled):active{box-shadow:inset 0 0 0 2px #eead43}
+#practice .scratch{margin:6px 0;max-width:600px;border-block:1px solid #deebe1}
+.scratch summary{padding:8px 0;cursor:pointer;min-height:44px;font-size:16px;color:#215b43;font-weight:650}
+.scratch canvas{display:block;width:100%;aspect-ratio:1.85;height:auto;touch-action:none;cursor:crosshair;border:1px solid #9fb8ac;border-radius:10px;background:radial-gradient(circle,#d8e1dc 1px,transparent 1.5px) 0 0/18px 18px,#fff}
+.scratch .actions{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
+.scratch .actions button{min-height:44px;padding:6px 10px}
+.scratch .actions span{font-size:16px;color:#496559}
+
+
+body .lesson-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+body .lesson-nav a{white-space:normal;text-align:center;line-height:1.3;min-width:0;padding-inline:2px}
+body .lesson-nav a[aria-current=step]{background:#dceee2}
+.xt-lead{margin:4px 0 12px;font-size:17px;line-height:1.6}
+.xt-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}
+.xt-table th,.xt-table td,.xt-table th:last-child,.xt-table td:last-child{white-space:normal;vertical-align:middle;line-height:1.5;text-align:center;overflow-wrap:anywhere;font-size:16px;padding:9px 6px;border-bottom:1px solid #dce6da}
+.xt-table th{background:#eaf3e9;color:#214935}
+.xt-table tbody tr:nth-child(even){background:#f7f9f5}
+.xt-table td:last-child{color:#215b43;font-weight:700}
+.xt-table tr.gold td{background:#ffefc7}
+#rules .formula{margin:12px 0 2px;font-size:16px}
+.xt-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:0;padding:4px;background:#f0f4ef;border-radius:13px}
+.xt-mode button{font:inherit;cursor:pointer;font-size:16px;line-height:1.36;font-weight:650;color:#215b43;border-radius:10px;min-height:44px;background:#fff;border:1px solid #bdd3c3;padding:6px 4px}
+.xt-mode button[aria-pressed=true]{color:white;background:#215b43;border-color:#215b43}
+.xt-mode button:hover{box-shadow:inset 0 0 0 2px #96c9ad}
+#extension .board{margin:12px 0;background:#f4f9f3;min-width:0}
+#extension .xt-question{margin:0 0 8px;font-weight:650;font-size:17px}
+#xt-view{max-width:540px;margin:10px auto}
+#xt-view svg{width:100%;height:auto;display:block;max-width:370px;margin:auto}
+#xt-view .xt-table td{background:white}
+#xt-view .xt-table tr.gold td{background:#ffe7ac}
+#xt-caption{margin:6px 0 0;min-height:1.6em;line-height:1.55;font-size:16px}
+#extension .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#extension button{font-size:16px;min-height:44px;cursor:pointer}
+#extension .actions button:disabled{opacity:.55;cursor:default}
+#xt-rule{display:block;margin:12px 0 0;line-height:1.6;background:#fff3d6;font-size:16px;padding:12px;border-radius:10px}
+#xt-rule[hidden]{display:none}
+.xt-progress{margin-left:auto;color:#3c604b;font-variant-numeric:tabular-nums}
+.xt-rack{display:grid;grid-template-columns:repeat(var(--cols),1fr);max-width:min(100%,calc(var(--cols)*52px));margin:6px auto;gap:3px}
+.xt-rack span{background:white;display:grid;place-items:center;box-sizing:border-box;border-radius:5px;border:1px solid #b6ccbb;min-height:30px;min-width:0;line-height:1.3;text-align:center;font-weight:650;padding-block:4px}
+.xt-rack span.green{background:#9dd2b1;border-color:#518e68}
+.xt-rack span.blue{background:#afd9ed;border-color:#5188a4}
+.xt-rack span.gold{background:#ffdc88;border-color:#b4872d}
+.xt-rack span.edge{border:2px dashed #995024}
+.xt-rack span.gone{visibility:hidden}
+.xt-bars{display:grid;grid-template-columns:4em 1fr 2em;align-items:center;gap:5px;min-height:36px}
+.xt-bars span{background:#e1e9e2;border-radius:5px;overflow:hidden}
+.xt-bars i{display:block;height:22px;background:#74b891;border-radius:4px}
+.xt-bars:nth-child(2n) i{background:#8cbfd3}
+.xt-pile{display:flex;align-items:center;gap:6px;margin:12px 0;flex-wrap:nowrap}
+.xt-pile i{width:22px;min-width:0;aspect-ratio:1;border-radius:50%;background:#97cba9;border:1px solid #50795f}
+.xt-pile:nth-child(even) i{background:#afd9ed}
+.xt-eq{font-size:clamp(18px,4vw,25px);text-align:center;font-weight:750;padding:14px 4px;color:#215b43}
+.xt-group{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0;justify-content:center}
+.xt-group b{border:1px solid #719e84;background:#d4eddb;padding:3px 5px;border-radius:7px;color:#215b43}
+.xt-square .xt-rack{gap:1px}
+.xt-square .xt-rack span{aspect-ratio:1;border-radius:0;min-height:0;padding:0}
+.xt-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:#215b43;border:1px solid #b8cdbd;border-radius:11px;padding:8px 12px;margin-top:12px}
+.xt-link:hover{background:#eaf3e9}
+#method-summary .xt-method,#method .xt-method{margin:10px 0 0;color:#345743;font-size:16px}
+@media(max-width:620px){
+ body .lesson-nav a{font-size:16px;line-height:1.3;padding:6px 0}
+ body .lesson-nav{gap:2px}
+ .xt-table td,.xt-table th,.xt-table th:last-child,.xt-table td:last-child{padding:8px 3px}
+ #extension .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #extension .actions button{padding:7px 3px}
+ #extension .actions .xt-progress{margin:0;text-align:center}
+ #xt-next{grid-column:1/-1}
+}
+@media(max-width:400px){body .lesson-nav a{word-break:keep-all;overflow-wrap:anywhere}body .lesson-nav a span{display:block}body .lesson-nav a{flex-direction:column}}
+
+
+.xt-rack span.both{background:linear-gradient(90deg,#9dd2b1 33.33%,#afd9ed 33.33%)}
+
+#xt-view.fixed-size .xt-rack{max-width:calc(var(--cols)*6.25%);gap:0}
+#xt-view.fixed-size{display:grid;align-items:center;min-height:clamp(76px,19vw,142px)}
+#xt-view.fixed-size .xt-rack{width:100%}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <header class="hero">
+      <h1>鸡兔同笼</h1>
+      <div class="hero-art" aria-hidden="true">
+        <span class="hero-sun"></span><span class="hero-hill"></span><span class="hero-hill"></span>
+        <div class="hero-animals" id="hero-animals"></div>
+      </div>
+    </header>
+    <nav class="lesson-nav" aria-label="学习步骤"><a href="#experiment"><span>动手</span><span>探索</span></a><a href="#rules"><span>发现</span><span>规律</span></a><a href="#transfer"><span>拓展</span><span>应用</span></a><a href="#method-summary"><span>方法</span><span>小结</span></a><a href="#practice"><span>闯关</span><span>练习</span></a></nav>
+
+    <section class="step" id="experiment" aria-labelledby="lab-title">
+      <div class="step-head"><span class="step-number" aria-hidden="true">1</span><h2 id="lab-title">动手换一换</h2></div>
+      <p class="lab-question"><strong id="target-heads">8</strong> 个头、<strong id="target-feet">22</strong> 只脚。<strong>鸡和兔各有几只？</strong></p>
+      <div class="lab">
+        <div class="mode-group" role="group" aria-label="选择实验起点">
+          <button class="mode" type="button" id="start-hens" aria-pressed="true">从全是鸡开始</button>
+          <button class="mode" type="button" id="start-rabbits" aria-pressed="false">从全是兔开始</button>
+        </div>
+        <div class="board closed-board" id="cage">
+          <div>
+            <div class="board-head"><strong id="swap-guide">点一只鸡，换成兔</strong></div>
+            <div class="animals" id="animals" role="group" aria-label="笼内动物，选择任意一只进行替换"></div>
+            <p class="board-caption" id="swap-change" hidden></p>
+          </div>
+          <div class="closed-info">
+            <p class="rule math" id="difference"></p>
+            <div class="stats" aria-label="笼内动物和脚数">
+              <div class="stat"><span>鸡</span><strong><span id="hens"></span> 只</strong></div>
+              <div class="stat"><span>兔</span><strong><span id="rabbits"></span> 只</strong></div>
+              <div class="stat"><span>头数</span><strong><span id="heads"></span> 个</strong></div>
+              <div class="stat"><span>脚数</span><strong><span id="feet"></span> 只</strong></div>
+            </div>
+            <p class="sr-only" id="lab-status" role="status"></p>
+          </div>
+        </div>
+        <p class="rule" id="result" hidden><strong class="math" id="result-equation"></strong><span id="result-reason"></span></p>
+        <div class="actions">
+          <button type="button" class="primary" id="demo">看演示</button>
+          <button type="button" class="secondary" id="reset">回到起点</button>
+        </div>
+        <details class="settings">
+          <summary>哪些脚数不可能出现？</summary>
+          <form id="settings">
+            <div class="settings-grid">
+              <label class="field">头数（2～24）<input type="text" inputmode="numeric" id="head-input" value="8"></label>
+              <label class="field">目标脚数<input type="text" inputmode="numeric" id="feet-input" value="22"></label>
+            </div>
+            <div class="actions"><button type="submit" class="secondary">应用并回到起点</button></div>
+            <p class="transfer">固定头数，试试奇数只脚。每次把一只鸡换成一只兔，脚数会增加几只？</p>
+            <p class="feedback" id="settings-error" role="status"></p>
+          </form>
+        </details>
+        <a class="next-link" href="#rules">去发现规律 ↓</a>
+      </div>
+    </section>
+
+    <section class="step" id="rules" aria-labelledby="rules-title">
+      <div class="step-head"><span class="step-number" aria-hidden="true">2</span><h2 id="rules-title">发现规律</h2></div>
+      <p class="rule"><strong>一只换一只，头数不变。</strong><span>鸡和兔的脚数相差 2 只，所以每换一次，脚数就加 2 或减 2。</span></p>
+      <p class="formula math">替换次数 = 脚数差 ÷ 每次改变的脚数</p>
+      <details>
+        <summary>对照两种换法</summary>
+        <table>
+        <thead><tr><th scope="col">从哪里开始</th><th scope="col">每次怎样换</th><th scope="col">脚数变化</th></tr></thead>
+        <tbody>
+          <tr><td>全是鸡</td><td>一只鸡换成一只兔</td><td>加 2 只</td></tr>
+          <tr><td>全是兔</td><td>一只兔换成一只鸡</td><td>减 2 只</td></tr>
+        </tbody>
+        </table>
+      </details>
+      <a class="next-link" href="#transfer">看看车轮怎么数 ↓</a>
+    </section>
+
+    <section class="step" id="transfer" aria-labelledby="transfer-title">
+      <div class="step-head"><span class="step-number" aria-hidden="true">3</span><h2 id="transfer-title">拓展：两轮车和三轮车</h2></div>
+      <p class="step-intro"><strong>10 辆车 · 目标 24 个轮子</strong></p>
+      <div class="board closed-board">
+        <div id="wheel-model" aria-hidden="true"></div>
+        <div class="closed-info">
+          <p class="closed-prompt">两轮车换成三轮车，多几个轮子？</p>
+          <p id="wheel-caption" class="board-caption" role="status"></p>
+          <div class="stats" aria-label="停车场数量">
+            <div class="stat"><span>三轮车</span><strong id="wheel-trikes"></strong></div>
+            <div class="stat"><span>轮子</span><strong id="wheel-total"></strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="actions closed-actions">
+        <button class="primary" type="button" id="wheel-forward">换一辆三轮车</button>
+        <button class="secondary" type="button" id="wheel-back">换回一辆</button>
+        <button class="secondary" type="button" id="wheel-reset">回到起点</button>
+      </div>
+      <p class="rule closed-rule" id="wheel-rule" hidden><span class="math">（24 − 10 × 2）÷（3 − 2）＝ 4（辆三轮车）</span><span>每次多 1 个轮子，差 4 个就换 4 辆。还剩 6 辆两轮车。</span></p>
+      
+    <a class="toSummary" href="#method-summary">回顾方法 →</a></section>
+
+    <section class="step" id="method-summary" aria-labelledby="method-summary-title">
+      <div class="step-head"><h2 id="method-summary-title">方法小结</h2></div>
+      <h3 class="method-name">假设替换法</h3>
+      <ol class="method-steps">
+        <li>假设全是鸡或全是兔，先算起点的脚数。</li>
+        <li>和目标脚数比一比，算出相差几只脚。</li>
+        <li>用脚数差除以 2，求出换进来的只数。</li>
+        <li>用总头数减去换进来的只数，再核对头数和脚数。</li>
+      <li>换成车辆时，先比较每辆车的轮子数，每换一辆多几个轮子，就用总轮数差除以几。</li></ol>
+      <a class="primary method-next" href="#practice">去闯关练习 →</a>
+    </section>
+
+    <section class="step" id="practice" aria-labelledby="practice-title">
+      <div class="step-head practice-head"><span class="step-number" aria-hidden="true">4</span><h2 id="practice-title">闯关练习</h2><span class="progress" id="progress"></span></div>
+      <div class="quiz-scene" id="quiz-scene">
+        <p class="question-meta" id="question-type"></p><span class="quiz-map" id="quiz-icon" aria-hidden="true"></span>
+      </div>
+      <p class="question" id="question" tabindex="-1"></p>
+      <form id="quiz">
+        <div id="answer"></div>
+        <div class="actions question-controls"><button type="submit" class="primary" id="check">检查答案</button></div>
+      </form>
+      <p class="feedback" id="feedback" role="status"></p>
+      <p class="hint-steps" id="hints" role="status" hidden></p>
+      <details id="solution-details" hidden>
+        <summary id="solution-toggle">看完整解析</summary>
+        <p class="explanation" id="solution"></p>
+      </details>
+      <div class="question-controls" id="quiz-controls">
+        <button type="button" class="secondary" id="hint" aria-controls="hints solution-details">给我一点提示</button>
+        <button type="button" class="secondary" id="previous">上一题</button>
+        <button type="button" class="primary" id="next">下一题</button>
+      </div>
+      <div id="review" hidden>
+        <p class="summary" id="review-message" tabindex="-1"></p>
+        <div class="actions"><button type="button" class="primary" id="retry">重新闯关</button><button type="button" class="secondary" id="review-questions">回看题目</button></div>
+        
+      </div>
+    </section>
+
+    <section class="step" id="ai-followup" aria-labelledby="ai-followup-title">
+      <details>
+        <summary id="ai-followup-title">发给 AI，自由追问</summary>
+        <p>复制提示词，粘贴到你常用的 AI 对话里。你也可以接着发一道自己卡住的题。</p>
+        <textarea id="ai-prompt" aria-label="AI 追问提示词" rows="8" readonly>请当我的四年级数学陪练，带我用假设法理解鸡兔同笼。每次只问一个小问题，等我回答后再继续。先让我猜想或用圆圈画头、用短线画脚，再和我一起验证。
+如果我卡住或答错，先给一个小提示，让我自己再试。可以引导我思考“先假设全是鸡或全是兔，该换什么？头数变了吗？一换脚数变几只？”，然后让我自己写算式并验算头数和脚数。
+我可以随时追问或发一道新题。等我理解后，请用两轮车和三轮车之类的题帮我迁移，提醒我先找出每换一个会变化多少。请用简洁的大白话，不询问姓名、学校等个人信息。</textarea>
+        <div class="actions">
+          <button class="secondary" id="copy-ai-prompt" type="button">复制提示词</button>
+          <span id="ai-copy-status" role="status"></span>
+        </div>
+      </details>
+    </section>
+  
+  </main>
+</div>
+<script>
+"use strict";
+const el = (id) => document.getElementById(id);
+const animalArt = {
+  hen: '<path d="M19 34 9 22l3 15 9 4" fill="#d4943c" stroke="#814719" stroke-width="2"/><ellipse cx="32" cy="35" rx="16" ry="12" fill="#ffd681" stroke="#814719" stroke-width="2"/><path d="M40 18q-3-9 2-8l4 6 4-6q5 1 0 10" fill="#b34132"/><circle cx="46" cy="24" r="10" fill="#ffe4a2" stroke="#814719" stroke-width="2"/><path d="m56 23 8 4-8 3z" fill="#ad591e"/><circle cx="49" cy="22" r="2" fill="#3e2e23"/>',
+  rabbit: '<ellipse cx="30" cy="37" rx="17" ry="11" fill="#a9cca6" stroke="#3e6948" stroke-width="2"/><circle cx="13" cy="33" r="5" fill="#ebf5e9" stroke="#3e6948" stroke-width="2"/><ellipse cx="43" cy="15" rx="4" ry="11" transform="rotate(-12 43 15)" fill="#d9edd7" stroke="#3e6948" stroke-width="2"/><ellipse cx="51" cy="15" rx="4" ry="11" transform="rotate(14 51 15)" fill="#d9edd7" stroke="#3e6948" stroke-width="2"/><circle cx="47" cy="30" r="11" fill="#d9edd7" stroke="#3e6948" stroke-width="2"/><circle cx="51" cy="28" r="2" fill="#25372a"/><circle cx="57" cy="32" r="2" fill="#96675a"/>'
+};
+function animalGraphic(isRabbit) {
+  const feet = isRabbit ? [23,31,39,47] : [27,38];
+  const marks = feet.map(x => '<path d="M' + x + ' 48v5" stroke-width="2"/><ellipse cx="' + x + '" cy="56" rx="3" ry="4"/>').join("");
+  return '<svg viewBox="0 0 70 65" focusable="false">' + animalArt[isRabbit ? "rabbit" : "hen"] +
+    '<g fill="' + (isRabbit ? '#447753' : '#a65719') + '" stroke="' + (isRabbit ? '#447753' : '#a65719') + '">' + marks + '</g></svg>';
+}
+
+function wheelGraphic(isTrike) {
+  return '<svg viewBox="0 0 62 44" focusable="false"><g fill="none" stroke="#345a46" stroke-width="3">' +
+    '<path d="M13 30 23 16h15l11 14M23 16l8 14h18M38 16l4-7h7"/>' +
+    '<circle cx="13" cy="31" r="8"/><circle cx="49" cy="31" r="8"/>' +
+    (isTrike ? '<circle cx="31" cy="31" r="7" stroke="#9a4c1c"/>' : '') + '</g></svg>';
+}
+let trikes = 0;
+function renderWheels() {
+  const wheels = 20 + trikes;
+  const remaining = 24 - wheels;
+  el("wheel-model").innerHTML = Array.from({length: 10}, (_, i) => '<div class="wheel-tile' +
+    (i < trikes ? ' trike' : '') + '">' + wheelGraphic(i < trikes) + '</div>').join("");
+  el("wheel-trikes").textContent = trikes + " 辆";
+  el("wheel-total").textContent = wheels + " 个";
+  el("wheel-caption").textContent = remaining === 0 ? "正好 24 个轮子！"
+    : remaining > 0 ? "还差 " + remaining + " 个轮子" : "多了 " + (-remaining) + " 个轮子";
+  el("wheel-forward").disabled = trikes === 10;
+  el("wheel-back").disabled = trikes === 0;
+  el("wheel-rule").hidden = remaining !== 0;
+}
+el("wheel-forward").addEventListener("click", () => { trikes++; renderWheels(); });
+el("wheel-back").addEventListener("click", () => { trikes--; renderWheels(); });
+el("wheel-reset").addEventListener("click", () => { trikes = 0; renderWheels(); });
+
+function integer(value) {
+  const text = value.trim().replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - 0xff10));
+  if (!/^[0-9]+$/.test(text)) return null;
+  const number = Number(text);
+  return Number.isSafeInteger(number) ? number : null;
+}
+
+let heads = 8;
+let target = 22;
+let cageAnimals = [];
+let fromRabbits = false;
+let timer = null;
+let changed = -1;
+let demoStarted = false;
+const targetRabbits = () => (target - 2 * heads) / 2;
+const countRabbits = () => cageAnimals.filter(isRabbit => isRabbit).length;
+function stopDemo() {
+  clearInterval(timer);
+  timer = null;
+}
+function renderAnimals() {
+  const cage = el("animals");
+  if (cage.children.length !== cageAnimals.length) {
+    cage.replaceChildren(...cageAnimals.map((_, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.addEventListener("click", () => manualSwap(index));
+      return button;
+    }));
+  }
+  cageAnimals.forEach((isRabbit, index) => {
+    const button = cage.children[index];
+    const kind = isRabbit ? "兔" : "鸡";
+    if (button.dataset.kind !== kind) {
+      button.dataset.kind = kind;
+      button.innerHTML = animalGraphic(isRabbit);
+      button.setAttribute("aria-label", "第 " + (index + 1) + " 格，" + kind + "，按下换成" + (isRabbit ? "鸡" : "兔"));
+    }
+    button.className = "animal" + (isRabbit ? " rabbit" : "") + (index === changed ? " changed" : "");
+  });
+}
+function renderLab(message) {
+  const rabbits = countRabbits();
+  const hens = heads - rabbits;
+  const feet = hens * 2 + rabbits * 4;
+  const difference = target - feet;
+  el("target-heads").textContent = heads;
+  el("target-feet").textContent = target;
+  el("hens").textContent = hens;
+  el("rabbits").textContent = rabbits;
+  el("heads").textContent = heads;
+  el("feet").textContent = feet;
+  renderAnimals();
+  el("difference").textContent = difference === 0 ? "刚好达到目标！" : difference > 0 ? "还差 " + difference + " 只脚" : "多了 " + (-difference) + " 只脚";
+  el("swap-guide").textContent = difference === 0 ? "点动物继续试一试"
+    : difference < 0 ? "点一只兔，换成鸡" : "点一只鸡，换成兔";
+  el("swap-change").hidden = changed < 0;
+  if (changed >= 0) el("swap-change").textContent = cageAnimals[changed] ? "脚数 ＋2" : "脚数 −2";
+  el("demo").textContent = timer !== null ? "暂停演示" : demoStarted && difference ? "继续演示" : "看演示";
+  el("start-hens").setAttribute("aria-pressed", String(!fromRabbits));
+  el("start-rabbits").setAttribute("aria-pressed", String(fromRabbits));
+  el("lab-status").textContent = message + " " + el("difference").textContent;
+  el("result").hidden = difference !== 0;
+  if (difference === 0) {
+    const base = heads * (fromRabbits ? 4 : 2);
+    const gap = Math.abs(target - base);
+    const first = fromRabbits ? "鸡" : "兔";
+    const second = fromRabbits ? "兔" : "鸡";
+    const gapExpression = fromRabbits ? base + " − " + target : target + " − " + base;
+    const swaps = gap / 2;
+    el("result-equation").textContent = "（" + gapExpression + "）÷ 2 ＝ " + swaps + "（只" + first + "）";
+    el("result-reason").textContent = gap === 0 ? "起点已符合条件，全部是" + second + "。"
+      : "每换一只" + (fromRabbits ? "少" : "多") + " 2 只脚，其余 " + (heads - swaps) + " 只是" + second + "。";
+  }
+}
+function resetLab(message) {
+  stopDemo();
+  demoStarted = false;
+  cageAnimals = Array(heads).fill(fromRabbits);
+  changed = -1;
+  renderLab(message || (fromRabbits ? "先假设全是兔。" : "先假设全是鸡。"));
+}
+function swap(index) {
+  cageAnimals[index] = !cageAnimals[index];
+  changed = index;
+  if (countRabbits() === targetRabbits()) stopDemo();
+  renderLab(cageAnimals[index] ? "鸡换成兔，头数不变，脚数加 2。" : "兔换成鸡，头数不变，脚数减 2。");
+}
+function manualSwap(index) {
+  stopDemo();
+  demoStarted = false;
+  swap(index);
+}
+function demoStep() {
+  const direction = Math.sign(targetRabbits() - countRabbits());
+  if (direction > 0) swap(cageAnimals.indexOf(false));
+  if (direction < 0) swap(cageAnimals.lastIndexOf(true));
+}
+el("reset").addEventListener("click", () => resetLab());
+el("start-hens").addEventListener("click", () => { fromRabbits = false; resetLab(); });
+el("start-rabbits").addEventListener("click", () => { fromRabbits = true; resetLab(); });
+el("demo").addEventListener("click", () => {
+  if (timer !== null) {
+    stopDemo();
+    changed = -1;
+    renderLab("演示已暂停。");
+    return;
+  }
+  if (!demoStarted || countRabbits() === targetRabbits()) resetLab();
+  if (countRabbits() === targetRabbits()) {
+    renderLab("起点就符合目标，无需替换。");
+    return;
+  }
+  demoStarted = true;
+  timer = setInterval(demoStep, 850);
+  demoStep();
+});
+window.addEventListener("pagehide", () => {
+  if (timer === null) return;
+  stopDemo();
+  changed = -1;
+  renderLab("演示已暂停。");
+});
+el("settings").addEventListener("submit", event => {
+  event.preventDefault();
+  const headCount = integer(el("head-input").value);
+  const footCount = integer(el("feet-input").value);
+  if (headCount === null || headCount < 2 || headCount > 24) {
+    el("settings-error").textContent = "请输入 2～24 之间的整数作为头数。";
+    el("settings-error").dataset.tone = "error";
+    el("head-input").focus();
+    return;
+  }
+  if (footCount === null || footCount < 2 * headCount || footCount > 4 * headCount || footCount % 2 !== 0) {
+    el("settings-error").textContent = "全是鸡有 " + 2 * headCount + " 只脚，全是兔有 " + 4 * headCount + " 只脚。每把一只鸡换成一只兔，就多 2 只脚。只有这个范围里的偶数才可能。";
+    el("settings-error").dataset.tone = "error";
+    el("feet-input").focus();
+    return;
+  }
+  heads = headCount;
+  target = footCount;
+  el("head-input").value = heads;
+  el("feet-input").value = target;
+  el("settings-error").textContent = "已应用新条件。";
+  el("settings-error").dataset.tone = "success";
+  resetLab("新一轮实验开始。");
+});
+for (const id of ["head-input", "feet-input"]) {
+  el(id).addEventListener("input", () => {
+    el("settings-error").textContent = "";
+    el("settings-error").dataset.tone = "";
+  });
+}
+
+const questions = [
+  {
+    text: "把笼里的一只鸡换成一只兔，头数和脚数怎样变化？",
+    choices: ["头数加 1，脚数加 2", "头数不变，脚数加 2", "头数不变，脚数加 4"],
+    correct: 1,
+    hints: ["想象把一只鸡抱出来，再放进一只兔。笼中动物增多了吗？", "只比较被换掉的鸡和换进来的兔。用新动物的脚数减去原来的脚数。"],
+    reason: "换一只，头数不变，脚数多 4 − 2 ＝ 2 只。",
+    solution: "一只换一只，头数不变。脚数净增 4 − 2 ＝ 2（只）。"
+  },
+  {
+    text: "鸡和兔共有 10 个头、28 只脚。从全是鸡开始想，兔有几只？",
+    labels: ["兔的只数"], correct: [4],
+    hints: ["先假设 10 只动物都是鸡。一只鸡有几只脚？", "算出目标比起点多几只脚，再想想换一只兔能补几只脚。"],
+    reason: "差 8 只脚，每换一只兔补 2 只，所以有 4 只兔。",
+    solution: "全是鸡时有 10 × 2 ＝ 20 只脚。少了 28 − 20 ＝ 8 只，每换一只兔补 2 只，所以兔有 8 ÷ 2 ＝ 4 只，鸡有 6 只。验算：6 × 2 ＋ 4 × 4 ＝ 28。"
+  },
+  {
+    text: "鸡和兔共有 12 个头、34 只脚。先假设全是兔，求鸡和兔各几只。",
+    labels: ["鸡的只数", "兔的只数"], correct: [7, 5],
+    hints: ["假设 12 只动物都是兔，脚数会比 34 多还是少？", "用多出的脚数除以每换一次减掉的脚数，先求出被换进来的那种动物。"],
+    reason: "多出 14 只脚，每换一只鸡减 2 只，所以有 7 只鸡。",
+    solution: "全是兔时有 12 × 4 ＝ 48 只脚。多了 48 − 34 ＝ 14 只，每换一只鸡减 2 只，所以鸡有 14 ÷ 2 ＝ 7 只，兔有 12 − 7 ＝ 5 只。验算：7 × 2 ＋ 5 × 4 ＝ 34。"
+  },
+  {
+    text: "假设全是鸡时算出 18 只脚，实际有 26 只脚。小明说“差 8 只脚，所以有 8 只兔”。错在哪里？",
+    choices: ["把多出的脚数当成了兔的只数", "应该用 26 ÷ 4 直接求兔的只数", "应该把 18 和 26 相加"],
+    correct: 0,
+    hints: ["“8 只脚”和“8 只兔”数的是同一种东西吗？", "试着画一只鸡和一只兔，圈出换一只动物时多出来的脚。"],
+    reason: "每只兔比鸡多 2 只脚，脚数差要先除以 2。",
+    solution: "8 是脚数差。每换一只兔多 2 只脚，所以需要换 8 ÷ 2 ＝ 4 次，兔有 4 只。"
+  },
+  {
+    text: "一个笼子里只有鸡和兔，共有 9 个头。下列哪一个脚数可能出现？",
+    choices: ["16 只", "25 只", "32 只", "38 只"],
+    correct: 2,
+    hints: ["想想 9 只全是鸡和 9 只全是兔时，脚数分别是多少。", "在这个范围内，从最少的脚数起，每换一只兔加 2。奇数能出现吗？"],
+    reason: "32 是 18 到 36 之间的偶数，可以换出来。",
+    solution: "脚数从 9 × 2 ＝ 18 开始，每次加 2，最多到 9 × 4 ＝ 36。选项里只有 32 在范围内且是偶数。可用 7 只兔和 2 只鸡验证：7 × 4 ＋ 2 × 2 ＝ 32。"
+  },
+  {
+    text: "停车区有 14 辆车，只有两轮车和三轮车，共 33 个轮子。三轮车有几辆？",
+    labels: ["三轮车的辆数"], correct: [5],
+    hints: ["如果 14 辆全是两轮车，一共有多少个轮子？", "一辆两轮车换成一辆三轮车，车数不变，轮子增加几个？"],
+    reason: "还差 5 个轮子，每换一辆补 1 个，所以有 5 辆三轮车。",
+    solution: "全是两轮车有 14 × 2 ＝ 28 个轮子。每换一辆三轮车多 3 − 2 ＝ 1 个轮子，所以三轮车有（33 − 28）÷ 1 ＝ 5 辆，两轮车有 9 辆。验算：9 × 2 ＋ 5 × 3 ＝ 33。"
+  }
+];
+const newAnswers = () => questions.map(() => ({correct:false, hintCount:0, revealed:false, draft:null, feedback:""}));
+const questionTypes = ["观察替换", "从全是鸡开始", "从全是兔开始", "辨析易错点", "判断脚数", "迁移到车轮问题"];
+let answers = newAnswers();
+let questionIndex = 0;
+function renderFeedback() {
+  const question = questions[questionIndex];
+  const answer = answers[questionIndex];
+  el("feedback").textContent = answer.feedback;
+  el("feedback").dataset.tone = answer.correct ? "success" : "";
+  el("hints").hidden = answer.hintCount === 0 || answer.correct || answer.revealed;
+  el("hints").textContent = el("hints").hidden ? "" : question.hints[answer.hintCount - 1];
+  el("solution-details").hidden = !answer.correct && !answer.revealed;
+  el("solution-details").open = answer.revealed;
+  el("solution").textContent = answer.correct || answer.revealed ? question.solution : "";
+  el("check").disabled = answer.correct || answer.revealed;
+  el("hint").disabled = answer.correct || answer.revealed;
+  el("hint").textContent = answer.hintCount === question.hints.length ? "看完整解析" : answer.hintCount ? "再给一点提示" : "给我一点提示";
+}
+function renderQuestion() {
+  const question = questions[questionIndex];
+  const answer = answers[questionIndex];
+  el("review").hidden = true;
+  el("quiz").hidden = false;
+
+  el("question").hidden = false;
+  el("quiz-scene").hidden = false;
+  el("quiz-controls").hidden = false;
+  el("question-type").textContent = questionTypes[questionIndex];
+  el("quiz-scene").dataset.scene = questionIndex === 5 ? "riverside" : questionIndex === 3 ? "square" : "";
+  el("quiz-icon").innerHTML = questionIndex === 5 ? wheelGraphic(true) : animalGraphic(questionIndex !== 1);
+  el("progress").textContent = "第 " + (questionIndex + 1) + " ／ " + questions.length + " 题";
+  el("question").textContent = question.text;
+  el("answer").innerHTML = question.choices
+    ? '<fieldset><legend>选一个答案</legend>' + question.choices.map((choice, i) => '<label class="choice"><input type="radio" name="choice" value="' + i + '">' + choice + '</label>').join("") + '</fieldset>'
+    : '<div class="answer-row">' + question.labels.map(label => '<label class="field">' + label + '<input type="text" class="short" inputmode="numeric"></label>').join("") + '</div>';
+  el("answer").querySelectorAll("input").forEach((input, i) => {
+    if (question.choices) input.checked = answer.draft === i;
+    else input.value = answer.draft?.[i] ?? "";
+    input.disabled = answer.correct || answer.revealed;
+  });
+  el("previous").disabled = questionIndex === 0;
+  el("next").textContent = questionIndex === questions.length - 1 ? "查看本轮结果" : "下一题";
+  renderFeedback();
+}
+function saveDraft() {
+  const question = questions[questionIndex];
+  const answer = answers[questionIndex];
+  if (question.choices) {
+    const selected = el("answer").querySelector("input:checked");
+    answer.draft = selected ? Number(selected.value) : null;
+  } else {
+    answer.draft = Array.from(el("answer").querySelectorAll("input"), input => input.value);
+  }
+}
+el("answer").addEventListener("input", saveDraft);
+el("quiz").addEventListener("submit", event => {
+  event.preventDefault();
+  const question = questions[questionIndex];
+  const answer = answers[questionIndex];
+  if (answer.correct || answer.revealed) return;
+  saveDraft();
+  const values = question.choices ? answer.draft : answer.draft.map(integer);
+  if (values === null || (Array.isArray(values) && values.includes(null))) {
+    answer.feedback = question.choices ? "请先选一个答案。" : "请把每个空都填成非负整数。";
+    renderFeedback();
+    return;
+  }
+  answer.correct = question.choices ? values === question.correct : values.every((value, i) => value === question.correct[i]);
+  if (answer.correct) {
+    answer.feedback = "答对了！" + question.reason;
+    el("answer").querySelectorAll("input").forEach(input => { input.disabled = true; });
+    renderFeedback();
+    el("next").focus();
+    return;
+  }
+  answer.feedback = "再试一次。";
+  answer.hintCount = Math.min(question.hints.length, answer.hintCount + 1);
+  renderFeedback();
+});
+el("hint").addEventListener("click", () => {
+  const question = questions[questionIndex];
+  const answer = answers[questionIndex];
+  if (answer.hintCount < question.hints.length) {
+    answer.hintCount++;
+  } else {
+    answer.revealed = true;
+    answer.feedback = "";
+    el("answer").querySelectorAll("input").forEach(input => { input.disabled = true; });
+  }
+  renderFeedback();
+  if (answer.revealed) el("solution-toggle").focus();
+});
+function goToQuestion(index) {
+  questionIndex = index;
+  renderQuestion();
+  el("question").focus();
+}
+el("previous").addEventListener("click", () => goToQuestion(questionIndex - 1));
+el("next").addEventListener("click", () => {
+  if (questionIndex < questions.length - 1) {
+    goToQuestion(questionIndex + 1);
+    return;
+  }
+  el("quiz").hidden = true;
+  el("question").hidden = true;
+  el("quiz-scene").hidden = true;
+  el("quiz-controls").hidden = true;
+  el("progress").textContent = "本轮结果";
+  el("feedback").textContent = "";
+  el("hints").hidden = true;
+  el("solution-details").hidden = true;
+  el("review").hidden = false;
+  const unresolved = answers.some(answer => !answer.correct && !answer.revealed);
+  el("review-message").textContent = unresolved
+    ? "还有题目可以继续尝试。"
+    : "答对 "+answers.filter(a=>a.correct).length+" 题，通过解析完成 "+answers.filter(a=>a.revealed).length+" 题。试着用自己的话说说：换一只动物时，为什么头数不变？脚数要看什么？";
+  el("review-message").focus();
+  if (!unresolved) window.recordMathQuizProgress?.(answers.filter(answer => answer.correct).length, questions.length);
+});
+el("review-questions").addEventListener("click", () => {
+  const firstUnresolved = answers.findIndex(answer => !answer.correct && !answer.revealed);
+  const firstReview=answers.findIndex(a=>a.revealed);
+  answers.forEach(a=>{if(a.revealed)Object.assign(a,{revealed:false,hintCount:0,draft:null,feedback:""});});
+  goToQuestion(firstUnresolved>=0?firstUnresolved:Math.max(0,firstReview));
+});
+el("retry").addEventListener("click", () => {
+  answers = newAnswers();
+  goToQuestion(0);
+});
+
+el("copy-ai-prompt").addEventListener("click", async () => {
+  const prompt = el("ai-prompt");
+  try {
+    await navigator.clipboard.writeText(prompt.value);
+    el("ai-copy-status").textContent = "提示词已复制。";
+  } catch {
+    prompt.focus();
+    prompt.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch {}
+    el("ai-copy-status").textContent = copied ? "提示词已复制。" : "已选中提示词，请用浏览器的复制功能。";
+  }
+});
+el("hero-animals").innerHTML = animalGraphic(false) + animalGraphic(true);
+resetLab();
+renderWheels();
+renderQuestion();
+</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),nav=[...document.querySelectorAll('.lesson-nav a')];
+ const sections=nav.map(a=>$(a.hash.slice(1)));
+ const mark=()=>{let n=0;sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=innerHeight*.35)n=i});nav.forEach((a,i)=>i===n?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))};
+ window.addEventListener('scroll',mark,{passive:true});mark();
+ const first=sections[0];
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+   let s=$(a.hash.slice(1));if(!s)return;
+   if(s!==first&&typeof pauseDemo==='function')pauseDemo();
+   s.setAttribute('tabindex','-1');s.focus({preventScroll:true})
+ }));
+})();
+
+(()=>{
+const root=document.getElementById('practice');
+const question=root.querySelector('#question,#quiz-question,#quiz-prompt');
+const p=document.createElement('details');
+p.className='scratch';
+p.innerHTML='<summary>画图打草稿</summary><canvas width="1110" height="600" aria-label="用手指或鼠标画线，也可以在纸上画"></canvas><div class="actions"><button type="button" class="secondary">撤回一笔</button><button type="button" class="secondary">清空</button><span>换题会清空</span></div>';
+question.after(p);
+const can=p.querySelector('canvas'),ctx=can.getContext('2d'),[undo,clear]=p.querySelectorAll('button');
+let lines=[],active=null;
+function refresh(){
+ ctx.clearRect(0,0,1110,600);
+ for(let line of lines){
+   ctx.beginPath();ctx.moveTo(...line[0]);
+   line.forEach(pt=>ctx.lineTo(...pt));ctx.stroke();
+ }
+ undo.disabled=clear.disabled=!lines.length;
+}
+function point(e){
+ const r=can.getBoundingClientRect();
+ return [(e.clientX-r.left)*1110/r.width,(e.clientY-r.top)*600/r.height];
+}
+ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='#185875';ctx.lineWidth=7;
+can.addEventListener('pointerdown',e=>{
+ if(active!==null||e.button!==0)return;
+ active=e.pointerId;can.setPointerCapture(active);
+ let pt=point(e);lines.push([pt,[pt[0]+0.1,pt[1]]]);refresh()
+});
+can.addEventListener('pointermove',e=>{
+ if(active!==e.pointerId)return;
+ const line=lines.at(-1),pt=point(e);ctx.beginPath();ctx.moveTo(...line.at(-1));ctx.lineTo(...pt);ctx.stroke();line.push(pt)
+});
+for(const ev of ['lostpointercapture','pointerup','pointercancel'])can.addEventListener(ev,e=>{if(active===e.pointerId)active=null});
+undo.onclick=()=>{active=null;lines.pop();refresh()};
+clear.onclick=()=>{active=null;lines=[];refresh()};
+function reset(){p.open=false;clear.onclick();p.hidden=question.hidden}
+new MutationObserver(reset).observe(question,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+reset()
+})();
+
+
+</script>
+<script data-math-course-bridge>
+(() => {
+  if (window.parent === window) return;
+  const id = "第2阶段_12_鸡兔同笼.html";
+  const targetOrigin = location.protocol === "file:" ? "*" : location.origin;
+  const send = (action, details) => window.parent.postMessage({type:"math-thinking-course-v1",id,action,...details},targetOrigin);
+  window.recordMathQuizProgress = (correct,total) => send("complete",{correct,total});
+})();
+</script>
+</body>
+</html>
