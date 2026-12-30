@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 254" width="1200" height="254">
+<title>小禾从两头数都是第六，全队十一人</title><rect width="1200" height="254" rx="28" fill="#fff6df"/>
+<g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="36" font-weight="bold" text-anchor="middle">
+<text x="340" y="63" fill="#11684f">从左数第 6</text><text x="860" y="63" fill="#245a97">从右数第 6</text>
+<path d="M80 88H558l-14-12m14 12-14 12" stroke="#168260" fill="none" stroke-width="6" stroke-linecap="round"/>
+<path d="M1120 88H642l14-12m-14 12 14 12" stroke="#3676bb" fill="none" stroke-width="6" stroke-linecap="round"/>
+<g transform="translate(80 158)" fill="#208267"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<g transform="translate(184 158)" fill="#208267"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<g transform="translate(288 158)" fill="#208267"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<g transform="translate(392 158)" fill="#208267"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<g transform="translate(496 158)" fill="#208267"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<g transform="translate(600 158)" fill="#ffbd38"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<g transform="translate(704 158)" fill="#427dc2"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<g transform="translate(808 158)" fill="#427dc2"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<g transform="translate(912 158)" fill="#427dc2"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<g transform="translate(1016 158)" fill="#427dc2"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<g transform="translate(1120 158)" fill="#427dc2"><circle r="23"/><path d="M-38 62a38 33 0 0 1 76 0Z"/></g>
+<text x="600" y="114" fill="#744010">小禾</text>
+<path d="M592 151v4m16-4v4m-14 9q6 6 12 0" stroke="#573221" stroke-width="4" stroke-linecap="round" fill="none"/>
+</g></svg>
